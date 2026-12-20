@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://hesam-javadi.github.io/SheidaRahmani/sitemap.xml

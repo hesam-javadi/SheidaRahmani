@@ -50,6 +50,7 @@ for (const f of ['site.css', 'site.js']) if (existsSync(new URL(`src/${f}`, root
 for (const f of readdirSync(new URL('assets/fonts/', root))) copy(`assets/fonts/${f}`, `site/assets/fonts/${f}`);
 const images = [site.portrait, ...projects.flatMap((p) => [p.cover, ...p.images])].map((im) => im.name);
 for (const name of images) for (const f of imageFiles(name)) copy(`assets/img/${f}`, `site/assets/img/${f}`);
+for (const f of prod.ICONS) if (existsSync(new URL(`assets/${f}`, root))) copy(`assets/${f}`, `site/assets/${f}`);
 if (existsSync(prod.OG_JPG)) copy('assets/img/og.jpg', 'site/assets/img/og.jpg');
 if (existsSync(prod.PDF_SOURCE)) copy(`assets/${prod.PDF_NAME}`, `site/${prod.PDF_NAME}`);
 

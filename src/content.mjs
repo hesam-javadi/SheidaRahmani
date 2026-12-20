@@ -21,7 +21,7 @@ export const site = {
   instagram: 'https://www.instagram.com/sheidarahmani.design',
   tagline: 'UI/UX designer turning fragmented products into cohesive, intuitive experiences.',
   blurb: '4+ years across aviation, legal-tech and e-commerce.',
-  status: 'Open to new projects',
+  status: 'Open to full-time roles and freelance projects',
   about: [
     'My journey into design started with curiosity about how structure and interaction shape the way people experience digital products. Over 4+ years, I’ve worked across aviation, legal-tech, and e-commerce — helping transform fragmented products into cohesive, intuitive experiences grounded in user research, wireframing, and usability testing.',
     'I care deeply about the details users never consciously notice — the flow that feels effortless, the interface that never makes you think twice. When I’m not in Figma, you’ll find me behind a camera, out in nature, or lost in a book.',
@@ -37,57 +37,83 @@ export const site = {
     'Design Systems', 'Responsive Design', 'Accessibility (WCAG)', 'SaaS', 'Figma',
   ],
   experience: [
-    { when: 'Dec 2023 – Apr 2026', role: 'UI/UX Designer', company: 'Pishtazane Parbaz' },
+    { when: 'Dec 2023 – Apr 2026', role: 'UI/UX Designer', company: 'Bonyan Pishtazan Parbaz' },
     { when: 'Jul 2022 – Feb 2023', role: 'UI/UX Designer', company: 'Loi Hub' },
     { when: 'Oct 2021 – Jul 2022', role: 'Graphic and UI Designer', company: 'Laris Phone' },
-    { when: 'Jun 2020 – Oct 2021', role: 'Multimedia Content Creator', company: 'Novin Holding' },
+    { when: 'Jun 2020 – Oct 2021', role: 'Visual & Multimedia Designer', company: 'Novin Holding' },
   ],
   portrait: img('portrait', 'Portrait of Sheida Rahmani'),
 
-  // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1) that need no
-  // new facts. Location, languages, education, tools and certifications wait for Mohsen: they are left
-  // out, never guessed. The demos above keep using tagline/services/experience[].when.
+  // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1); facts from
+  // Mohsen's answers and Sheida's own resume (team/inputs/). Never publish phone, date of birth,
+  // country or city. The demos above keep using tagline/services/experience[].when.
   headline: 'UI/UX & Product Designer',
   altTitles: ['Product Designer', 'UX Designer', 'UI Designer'],
   valueLine: 'I turn fragmented products into one clear, consistent experience.',
-  summary: 'UI/UX and Product Designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Specialised in complex, multi-role products: mapping information architecture, simplifying workflows and building reusable design systems that engineering teams can scale. Works end to end, from user research and wireframes to high-fidelity prototypes and developer handoff.',
+  summary: 'UI/UX and Product Designer with 4+ years leading the design of web and mobile products from concept to execution, across aviation, legal-tech and e-commerce. Experienced in SaaS platforms, super apps and multi-sided ecosystems: user research, information architecture, user flows, wireframing, prototyping and usability validation, in close collaboration with product and engineering teams. M.A. in Industrial Design.',
   // Third-person description for structured data (JSON-LD Person).
-  bio: 'Sheida Rahmani is a UI/UX designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce, specialising in complex, multi-role products, information architecture and design systems.',
-  contactLede: 'Have a project in mind, or just want to say hello? I’d love to hear from you.',
+  bio: 'Sheida Rahmani is a UI/UX and Product Designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce, specialising in SaaS platforms, multi-sided ecosystems, information architecture and design systems.',
+  contactTitle: 'Let’s work together',
+  contactLede: 'Hiring for a design role, or have a product that needs design help? Email me or message me on LinkedIn.',
   skills: [
-    { group: 'UX', items: ['User Research', 'Information Architecture', 'User Flows', 'Wireframing', 'Usability Testing', 'A/B Testing'] },
-    { group: 'UI', items: ['UI Design', 'Mobile App Design', 'Responsive Design', 'Design Systems', 'Prototyping', 'Accessibility (WCAG)'] },
-    { group: 'Domains', items: ['SaaS', 'Aviation', 'Legal-tech', 'E-commerce'] },
+    { group: 'Research & Testing', items: ['User Research', 'User Interviews', 'Usability Testing', 'A/B Testing'] },
+    { group: 'UX', items: ['Information Architecture', 'User Flows', 'Wireframing', 'Prototyping'] },
+    { group: 'UI', items: ['UI Design', 'Mobile App Design', 'Responsive Design', 'Design Systems', 'Accessibility (WCAG)'] },
+    { group: 'Domains', items: ['SaaS', 'Super Apps', 'Aviation', 'Legal-tech', 'E-commerce'] },
   ],
-  tools: ['Figma'],
-  languages: [],
-  education: [],
+  workPrefs: 'Remote, or open to relocation',
+  tools: [
+    { group: 'Design', items: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe After Effects'] },
+    { group: 'Research', items: ['Hotjar'] },
+    { group: 'Collaboration & Handoff', items: ['Jira', 'Notion', 'Trello'] },
+  ],
+  languages: ['English', 'Persian'],
+  education: [
+    { degree: 'M.A. Industrial Design', school: 'Iran University of Art', start: '2018', end: '2022' },
+    { degree: 'B.A. Industrial Design', school: 'Art University of Isfahan', start: '2013', end: '2018' },
+  ],
   certifications: [],
   // Order of the case studies on the production site (strongest and most recent first).
   workOrder: ['digilogbook', 'loi-hub', 'salon'],
   // Resume entries, most recent first. start/end are ISO months for <time datetime>.
   roles: [
     {
-      role: 'UI/UX Designer', company: 'Pishtazane Parbaz', start: '2023-12', end: '2026-04', cases: ['digilogbook'],
+      role: 'UI/UX Designer', company: 'Bonyan Pishtazan Parbaz', type: 'Full-time', start: '2023-12', end: '2026-04', cases: ['digilogbook'],
       bullets: [
-        'Led UX and UI for Digilogbook, expanding a digital logbook into an operational platform for students, instructors, clubs and governing bodies in aviation sports.',
-        'Redesigned the information architecture around role-based experiences, splitting complex record-keeping into step-by-step flows.',
-        'Improved data-entry flows to encourage accurate, traceable records within regulatory constraints.',
-        'Built and maintained a reusable design system (colour, type scale, components) and a scalable navigation model shared across web and mobile.',
+        'Designed 200+ screens for Digilogbook, an aviation-sports management platform.',
+        'Helped evolve a single product into a 3-product ecosystem: two web panels and one mobile app.',
+        'Delivered UX flows, wireframes and high-fidelity UI in collaboration with cross-functional teams.',
+        'Redesigned the information architecture around role-based experiences for students, instructors, clubs and governing bodies, splitting complex record-keeping into step-by-step flows.',
+        'Established a reusable design system (colour, type scale, components) shared across web and mobile.',
       ],
     },
     {
-      role: 'UI/UX Designer', company: 'Loi Hub', start: '2022-07', end: '2023-02', cases: ['loi-hub', 'salon'],
+      role: 'UI/UX Designer', company: 'Loi Hub', type: 'Full-time', start: '2022-07', end: '2023-02', cases: ['loi-hub', 'salon'],
       bullets: [
-        'Unified separate legal-tech products (learning, podcasts, jobs, workspace booking, networking) into one ecosystem with a single sign-on and one dashboard.',
-        'Defined a shared information architecture and cross-service navigation designed to absorb new services without a redesign.',
-        'Created reusable UI components and responsive layouts for desktop and mobile, aligned with the engineering team’s microservices architecture.',
+        'Redesigned core modules of a legal-tech platform, improving UX across multiple services.',
+        'Helped unify 3+ products (learning, podcasts, jobs, workspace booking) into a single ecosystem with shared navigation, one sign-on and one dashboard.',
+        'Created end-to-end flows and high-fidelity designs while extending the design system.',
         'Designed salón, a professional social network for lawyers, from the ground up: product architecture, feeds, topic communities, search and profiles.',
       ],
     },
-    { role: 'Graphic and UI Designer', company: 'Laris Phone', start: '2021-10', end: '2022-07', bullets: [] },
-    { role: 'Multimedia Content Creator', company: 'Novin Holding', start: '2020-06', end: '2021-10', bullets: [] },
+    {
+      role: 'Graphic and UI Designer', company: 'Laris Phone', type: 'Full-time', start: '2021-10', end: '2022-07',
+      bullets: [
+        'Redesigned brand and e-commerce experiences across web and digital channels.',
+        'Improved navigation, product discoverability and overall website usability.',
+        'Created visual assets, landing pages and website designs aligned with brand goals.',
+      ],
+    },
+    {
+      role: 'Visual & Multimedia Designer', company: 'Novin Holding · Didogram Digital Marketing', type: 'Full-time', start: '2020-06', end: '2021-10',
+      bullets: [
+        'Produced 50+ video assets for marketing campaigns and educational programs.',
+        'Managed filming, photography and post-production workflows.',
+        'Delivered multimedia content across 3+ digital channels.',
+      ],
+    },
   ],
+
 };
 
 export const projects = [
@@ -95,6 +121,10 @@ export const projects = [
     slug: 'loi-hub',
     title: 'Loi Hub',
     client: 'Loi Hub',
+    role: 'UI/UX Designer',
+    duration: 'Jul 2022 – Feb 2023',
+    platforms: 'Web, mobile',
+    outcome: '3+ products unified under one sign-on and dashboard',
     year: '2022',
     field: 'Legal-tech',
     services: ['Prototyping', 'Mobile App Design', 'UI Design'],
@@ -150,7 +180,10 @@ export const projects = [
   {
     slug: 'digilogbook',
     title: 'Digilogbook',
-    client: 'Bonyan Pishtazane Parbaz',
+    client: 'Bonyan Pishtazan Parbaz',
+    role: 'UI/UX Designer',
+    platforms: 'Web panels, mobile app',
+    outcome: '200+ screens; one product grown into a 3-product ecosystem',
     year: '2024–2026',
     field: 'Aviation',
     services: ['Mobile App Design', 'Prototyping', 'UX Design'],
@@ -207,6 +240,8 @@ export const projects = [
     title: 'salón',
     aka: 'Salon',
     client: 'salón',
+    role: 'UI/UX Designer',
+    platforms: 'Mobile',
     year: '2022',
     field: 'Social · Legal-tech',
     services: ['UI Design', 'Mobile App Design', 'UX Design'],

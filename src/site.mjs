@@ -45,7 +45,7 @@ const workPath = (p) => `work/${p.slug}/`;
 
 const person = () => {
   const home = absUrl('/');
-  const knowsAbout = [...site.skills.flatMap((g) => g.items), ...site.tools];
+  const knowsAbout = [...site.skills, ...site.tools].flatMap((g) => g.items);
   const p = {
     '@type': 'Person',
     ...(home ? { '@id': `${home}#person`, url: home } : {}),
@@ -59,7 +59,14 @@ const person = () => {
     hasOccupation: { '@type': 'Occupation', name: site.headline, skills: knowsAbout.join(', ') },
   };
   if (site.languages.length) p.knowsLanguage = site.languages;
-  if (site.education.length) p.alumniOf = site.education.map((e) => ({ '@type': 'EducationalOrganization', name: e.school }));
+  if (site.education.length) p.alumniOf = site.education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school }));
+  if (site.education.length)
+    p.hasCredential = site.education.map((e) => ({
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: 'degree',
+      name: e.degree,
+      recognizedBy: { '@type': 'CollegeOrUniversity', name: e.school },
+    }));
   return p;
 };
 
@@ -69,6 +76,18 @@ const profilePage = (path) => ({
   ...(absUrl(path) ? { url: absUrl(path) } : {}),
   mainEntity: person(),
 });
+
+/** Favicons from Dev 2 (assets/), linked only once the files exist. */
+export const ICONS = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
+const hasIcon = (f) => existsSync(new URL(`../assets/${f}`, import.meta.url));
+const icons = (root) =>
+  [
+    hasIcon('favicon.svg') && `<link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">`,
+    hasIcon('favicon-32.png') && `<link rel="icon" href="${root}assets/favicon-32.png" type="image/png" sizes="32x32">`,
+    hasIcon('apple-touch-icon.png') && `<link rel="apple-touch-icon" href="${root}assets/apple-touch-icon.png">`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
 const page = ({ root, kind, title, description, path, ogType, image, jsonLd, extra = '' }) => `<!doctype html>
 <html lang="en">
@@ -80,6 +99,7 @@ const page = ({ root, kind, title, description, path, ogType, image, jsonLd, ext
 <meta name="author" content="${esc(site.name)}">
 <meta name="theme-color" content="#f4f2ee">
 ${metaTags({ title, description, path, ogType, image, jsonLd, extra, indexable: true })}
+${icons(root)}
 <link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -111,7 +131,7 @@ const resumeLink = (root, cls) => {
 
 const contact = (root, { onResume = false } = {}) => `<section class="contact" id="contact" aria-labelledby="contact-h" data-surface="dark">
 <div class="wrap">
-<h2 id="contact-h" class="contact-title">Let’s talk</h2>
+<h2 id="contact-h" class="contact-title">${esc(site.contactTitle)}</h2>
 <p class="contact-lede">${esc(site.contactLede)}</p>
 <p class="contact-email"><a class="contact-mail" href="mailto:${site.email}">${site.email}</a> <button class="btn btn-secondary" type="button" data-copy="${site.email}" hidden>Copy email</button></p>
 <p class="contact-status vh" role="status" aria-live="polite" data-copy-status></p>
@@ -135,10 +155,10 @@ ${onResume && !pdf() ? '' : `<li>${resumeLink(root, 'btn btn-secondary')}</li>`}
 
 // ---------- home ----------
 
-const card = (p) => {
+const card = (p, i) => {
   const meta = [p.role, p.field].filter(Boolean).map(esc).join(' · ');
   return `<li class="card" data-reveal>
-${picture(p.cover.name, { alt: p.cover.alt, kind: 'card', cls: 'card-media' })}
+${picture(p.cover.name, { alt: p.cover.alt, kind: i === 0 ? 'feature' : 'card', cls: 'card-media' })}
 <h3 class="card-title"><a class="card-link" href="${workPath(p)}">${esc(p.title)}</a></h3>
 <p class="card-meta">${meta} · ${years(p.year)}</p>
 <p class="card-summary">${esc(p.summary)}</p>
@@ -149,7 +169,7 @@ const roleItem = (r, root) => {
   const cases = (r.cases || []).map(projectBySlug);
   return `<li class="role" data-reveal>
 <h3 class="role-title">${esc(r.role)}</h3>
-<p class="role-org">${esc(r.company)}${r.location ? `<span class="role-loc"> — ${esc(r.location)}${r.type ? ` · ${esc(r.type)}` : ''}</span>` : ''}</p>
+<p class="role-org">${esc(r.company)}${r.type ? `<span class="role-type"> · ${esc(r.type)}</span>` : ''}</p>
 <p class="role-dates">${dates(r)}</p>
 ${r.bullets.length ? `<ul class="role-points">${r.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
 ${cases.length ? `<p class="role-case">${cases.map((p) => `<a href="${root}${workPath(p)}">${esc(p.title)} case study</a>`).join(' · ')}</p>` : ''}
@@ -157,13 +177,31 @@ ${cases.length ? `<p class="role-case">${cases.map((p) => `<a href="${root}${wor
 };
 
 const skillGroups = () =>
-  [...site.skills, ...(site.tools.length ? [{ group: 'Tools', items: site.tools }] : [])]
+  [
+    ...site.skills,
+    ...(site.tools.length ? [{ group: 'Tools', items: site.tools.flatMap((g) => g.items) }] : []),
+    ...(site.languages.length ? [{ group: 'Languages', items: site.languages }] : []),
+  ]
     .map(
       (g) => `<div class="skill-group" data-reveal><h3 class="skill-group-title">${esc(g.group)}</h3><ul class="skill-list">${g.items
         .map((s) => `<li>${esc(s)}</li>`)
         .join('')}</ul></div>`
     )
     .join('\n');
+
+const yearSpan = (e) => `<time datetime="${e.start}">${e.start}</time> – <time datetime="${e.end}">${e.end}</time>`;
+
+const degrees = () => `<ol class="degrees">
+${site.education
+  .map(
+    (e) => `<li class="degree" data-reveal>
+<h3 class="degree-title">${esc(e.degree)}</h3>
+<p class="degree-school">${esc(e.school)}</p>
+<p class="degree-dates">${yearSpan(e)}</p>
+</li>`
+  )
+  .join('\n')}
+</ol>`;
 
 export const home = () => {
   const root = '';
@@ -182,7 +220,7 @@ ${header(root)}
 <p class="hero-value">${esc(site.valueLine)}</p>
 <p class="hero-meta">${esc(site.blurb)}</p>
 <p class="status"><span class="status-dot" aria-hidden="true"></span>${esc(site.status)}</p>
-<p class="hero-actions"><a class="btn btn-primary" href="#work">View work</a> ${resumeLink(root, 'btn btn-secondary')}</p>
+${site.workPrefs ? `<p class="hero-prefs">${esc(site.workPrefs)}</p>\n` : ''}<p class="hero-actions"><a class="btn btn-primary" href="#work">View work</a> ${resumeLink(root, 'btn btn-secondary')}</p>
 </div>
 </section>
 
@@ -190,7 +228,7 @@ ${header(root)}
 <div class="wrap">
 <h2 id="work-h" class="section-title label" data-reveal>Selected work</h2>
 <ul class="cards">
-${projects.map(card).join('\n')}
+${projects.map((p, i) => card(p, i)).join('\n')}
 </ul>
 </div>
 </section>
@@ -225,6 +263,13 @@ ${skillGroups()}
 </div>
 </div>
 </section>
+${site.education.length ? `
+<section class="section education" id="education" aria-labelledby="edu-h">
+<div class="wrap">
+<h2 id="edu-h" class="section-title label" data-reveal>Education</h2>
+${degrees()}
+</div>
+</section>` : ''}
 </main>
 ${contact(root)}`;
 };
@@ -238,6 +283,7 @@ const glanceRows = (p) =>
     ['Year', p.year],
     ['Duration', p.duration],
     ['Team', p.team],
+    ['Platforms', p.platforms],
     ['Field', p.field],
     ['Services', p.services && p.services.join(', ')],
     ['Outcome', p.outcome],
@@ -262,7 +308,7 @@ export const work = (p) => {
 <dl class="features">${p.features.map((f) => `<div class="feature"><dt>${esc(f.t)}</dt><dd>${esc(f.d)}</dd></div>`).join('')}</dl>
 ${p.images.slice(2).map((im) => shot(im, root)).join('\n')}`,
     },
-    p.outcome && { id: 'outcome', title: 'Outcome', body: `<div class="prose"><p>${esc(p.outcome)}</p></div>` },
+    // Outcome lives in the At a glance box only (ATS decision).
     { id: 'reflection', title: 'Reflection', body: `<div class="prose">${paras(p.reflection)}</div>` },
   ].filter(Boolean);
 
@@ -359,7 +405,8 @@ ${contact(root)}`;
 
 const job = (r, root) => {
   const cases = (r.cases || []).map(projectBySlug);
-  const loc = [r.location, r.type].filter(Boolean).map(esc).join(' · ');
+  // Never a location (privacy rule): employment type only.
+  const loc = r.type ? esc(r.type) : '';
   return `<article class="job">
 <h3>${esc(r.role)}</h3>
 <p class="job-org">${esc(r.company)}${loc ? ` — ${loc}` : ''}</p>
@@ -380,7 +427,7 @@ export const resume = () => {
   const f = pdf();
   const home = absUrl('/');
   const contactBits = [
-    site.location && esc(site.location),
+    site.workPrefs && esc(site.workPrefs),
     `<a href="mailto:${site.email}">${site.email}</a>`,
     `<a href="${site.linkedin}">${site.linkedin.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`,
     home && `<a href="${home}">${home.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`,
@@ -421,9 +468,9 @@ ${rsec(
 )}
 
 ${rsec('skills', 'Skills', site.skills.map((g) => `<p class="resume-skill"><strong>${esc(g.group)}:</strong> ${g.items.map(esc).join(', ')}</p>`).join('\n'))}
-${site.tools.length ? rsec('tools', 'Tools', `<p>${site.tools.map(esc).join(', ')}</p>`) : ''}
-${site.education.length ? rsec('education', 'Education', site.education.map((e) => `<p><strong>${esc(e.degree)}</strong>, ${esc(e.school)}${e.when ? ` (${esc(e.when)})` : ''}</p>`).join('\n')) : ''}
-${site.languages.length ? rsec('languages', 'Languages', list(site.languages)) : ''}
+${site.tools.length ? rsec('tools', 'Tools', site.tools.map((g) => `<p class="resume-skill"><strong>${esc(g.group)}:</strong> ${g.items.map(esc).join(', ')}</p>`).join('\n')) : ''}
+${site.education.length ? rsec('education', 'Education', site.education.map((e) => `<article class="resume-degree"><h3>${esc(e.degree)}</h3><p>${esc(e.school)}</p><p>${yearSpan(e)}</p></article>`).join('\n')) : ''}
+${site.languages.length ? rsec('languages', 'Languages', `<p>${site.languages.map(esc).join(', ')}</p>`) : ''}
 ${site.certifications.length ? rsec('certifications', 'Certifications', list(site.certifications)) : ''}
 </div>
 </article>
@@ -439,13 +486,12 @@ export const robots = () => `User-agent: *
 Allow: /
 ${siteUrl ? `Sitemap: ${absUrl('/sitemap.xml')}\n` : ''}`;
 
-/** Needs absolute URLs, so only written when SITE_URL is set. */
+/** Needs absolute URLs, so only written when SITE_URL is set. No <lastmod>: it would make builds date-dependent. */
 export const sitemap = () => {
   if (!siteUrl) return null;
-  const today = new Date().toISOString().slice(0, 10);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${paths().map((p) => `<url><loc>${esc(absUrl(p))}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${paths().map((p) => `<url><loc>${esc(absUrl(p))}</loc></url>`).join('\n')}
 </urlset>
 `;
 };
