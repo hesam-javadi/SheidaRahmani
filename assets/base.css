@@ -184,6 +184,8 @@ button {
   *::before,
   *::after {
     animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 @media (max-width: 600px) {
@@ -194,5 +196,88 @@ button {
   .switcher a {
     width: 22px;
     height: 22px;
+  }
+}
+
+/* Print. A recruiter printing or saving the site as PDF gets a clean, ink-light
+   document: content only, black on white, no chrome, no motion, links spelled out.
+   Skeleton for now; the chosen direction adds its own layout rules on top. */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+  *,
+  *::before,
+  *::after {
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Interface chrome that means nothing on paper. */
+  .skip,
+  .switcher,
+  .nav,
+  .dock,
+  .preview,
+  .beam,
+  form,
+  [data-print='hide'] {
+    display: none !important;
+  }
+  /* Light-on-dark sections would print as white on white. */
+  body * {
+    color: #000 !important;
+    background-color: transparent !important;
+  }
+  /* Fixed and sticky elements repeat on every page or overlap content;
+     full-screen sections leave blank pages. */
+  * {
+    position: static !important;
+  }
+  main > *,
+  section {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  figure,
+  img,
+  li,
+  dl > div {
+    break-inside: avoid;
+  }
+  img {
+    max-height: 120mm;
+    width: auto;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  /* Spell out where external links go (email addresses are already visible as text). */
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.85em;
+    word-break: break-all;
   }
 }
