@@ -1439,4 +1439,8 @@ time,
     font-size: 0.9em;
     overflow-wrap: anywhere;
   }
+  /* Project links stay clickable in the PDF; their long URLs would clutter the lines (ats). */
+  .resume-projects a::after {
+    content: none !important;
+  }
 }
