@@ -46,6 +46,7 @@ for (const f of ['site.css', 'site.js']) if (existsSync(new URL(`src/${f}`, root
 for (const f of readdirSync(new URL('assets/fonts/', root))) copy(`assets/fonts/${f}`, `site/assets/fonts/${f}`);
 const images = [site.portrait, ...projects.flatMap((p) => [p.cover, ...p.images])].map((im) => im.name);
 for (const name of images) for (const f of imageFiles(name)) copy(`assets/img/${f}`, `site/assets/img/${f}`);
+if (existsSync(prod.OG_JPG)) copy('assets/img/og.jpg', 'site/assets/img/og.jpg');
 if (existsSync(prod.PDF_SOURCE)) copy(`assets/${prod.PDF_NAME}`, `site/${prod.PDF_NAME}`);
 
 console.log(`Built 3 demos × ${projects.length + 1} pages + index, and site/ (${prod.paths().length} pages${sitemap ? ' + sitemap' : ', no sitemap: SITE_URL unset'}).`);

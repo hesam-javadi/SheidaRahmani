@@ -49,9 +49,10 @@ export const metaTags = ({ title, description, path, image, ogType = 'website', 
   ].filter(Boolean).join('\n');
 };
 
-/** Document head for the demo pages. Takes the metaTags() options too. */
+/** Document head for the demo pages (always noindex). Takes the metaTags() options too. */
 export const head = ({ title, description, demo, themeColor = '#ffffff', ...opts }) => {
-  const meta = metaTags({ title, description, ...opts });
+  // Demos duplicate the production content, so they stay noindex in every build mode.
+  const meta = metaTags({ title, description, ...opts, indexable: false });
   return `<!doctype html>
 <html lang="en">
 <head>

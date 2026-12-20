@@ -5,7 +5,7 @@
 import { existsSync, statSync } from 'node:fs';
 import { site, projects as allProjects } from './content.mjs';
 import { esc, metaTags, paras } from './shared.mjs';
-import { picture } from './picture.mjs';
+import { picture, imageInfo } from './picture.mjs';
 import { siteUrl, absUrl } from './config.mjs';
 
 export const PDF_NAME = 'Sheida-Rahmani-Resume.pdf';
@@ -16,6 +16,14 @@ const pdf = () => {
   if (!existsSync(PDF_SOURCE)) return null;
   const kb = Math.max(1, Math.round(statSync(PDF_SOURCE).size / 1024));
   return { size: kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB` };
+};
+
+/** Social preview image: the 1200×630 JPG when Dev 2 has made it (LinkedIn is unreliable with WebP), else a WebP. */
+export const OG_JPG = new URL('../assets/img/og.jpg', import.meta.url);
+const ogImage = (name, alt) => {
+  if (existsSync(OG_JPG)) return { src: '/assets/img/og.jpg', w: 1200, h: 630, alt: `${site.name}, ${site.headline}` };
+  const { w, h } = imageInfo(name);
+  return { src: `/assets/img/${name}.webp`, w, h, alt };
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -43,7 +51,7 @@ const person = () => {
     ...(home ? { '@id': `${home}#person`, url: home } : {}),
     name: site.name,
     jobTitle: site.role,
-    description: site.summary,
+    description: site.bio,
     email: `mailto:${site.email}`,
     ...(home ? { image: absUrl('/assets/img/portrait.webp') } : {}),
     sameAs: [site.linkedin, site.instagram],
@@ -62,7 +70,7 @@ const profilePage = (path) => ({
   mainEntity: person(),
 });
 
-const page = ({ root, kind, title, description, path, ogType, jsonLd, extra = '' }) => `<!doctype html>
+const page = ({ root, kind, title, description, path, ogType, image, jsonLd, extra = '' }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,7 +79,7 @@ const page = ({ root, kind, title, description, path, ogType, jsonLd, extra = ''
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${esc(site.name)}">
 <meta name="theme-color" content="#f4f2ee">
-${metaTags({ title, description, path, ogType, jsonLd, extra, indexable: true })}
+${metaTags({ title, description, path, ogType, image, jsonLd, extra, indexable: true })}
 <link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -101,7 +109,7 @@ const resumeLink = (root, cls) => {
     : `<a class="${cls}" href="${root}resume/">View resume</a>`;
 };
 
-const contact = (root) => `<section class="contact" id="contact" aria-labelledby="contact-h" data-surface="dark">
+const contact = (root, { onResume = false } = {}) => `<section class="contact" id="contact" aria-labelledby="contact-h" data-surface="dark">
 <div class="wrap">
 <h2 id="contact-h" class="contact-title">Let’s talk</h2>
 <p class="contact-lede">${esc(site.contactLede)}</p>
@@ -110,7 +118,7 @@ const contact = (root) => `<section class="contact" id="contact" aria-labelledby
 <ul class="contact-links">
 <li>${extLink(site.linkedin, 'LinkedIn')}</li>
 <li>${extLink(site.instagram, 'Instagram')}</li>
-<li>${resumeLink(root, 'btn btn-secondary')}</li>
+${onResume && !pdf() ? '' : `<li>${resumeLink(root, 'btn btn-secondary')}</li>`}
 </ul>
 </div>
 </section>
@@ -164,7 +172,7 @@ export const home = () => {
     'UI/UX designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Portfolio, case studies and resume.';
   const [first, ...last] = site.name.split(' ');
   const extra = `<meta property="profile:first_name" content="${esc(first)}">\n<meta property="profile:last_name" content="${esc(last.join(' '))}">`;
-  return `${page({ root, kind: 'home', title, description, path: '/', ogType: 'profile', jsonLd: profilePage('/'), extra })}
+  return `${page({ root, kind: 'home', title, description, path: '/', ogType: 'profile', image: ogImage(site.portrait.name, site.portrait.alt), jsonLd: profilePage('/'), extra })}
 ${header(root)}
 <main id="main">
 <section class="hero" aria-labelledby="hero-h">
@@ -294,6 +302,7 @@ ${p.images.slice(2).map((im) => shot(im, root)).join('\n')}`,
     description: `${p.summary} UI/UX case study by ${site.name} (${p.field}, ${p.year}).`,
     path,
     ogType: 'article',
+    image: { src: `/assets/img/${p.cover.name}.webp`, ...imageInfo(p.cover.name), alt: p.cover.alt },
     jsonLd,
   })}
 ${header(root, 'work')}
@@ -385,6 +394,7 @@ export const resume = () => {
     description: `Resume of ${site.name}, ${site.headline}: experience, skills, tools and education.`,
     path: '/resume/',
     ogType: 'website',
+    image: ogImage(site.portrait.name, site.portrait.alt),
     jsonLd: profilePage('/resume/'),
   })}
 ${header(root, 'resume')}
@@ -396,7 +406,7 @@ ${header(root, 'resume')}
 <p class="resume-role">${esc(site.headline)}</p>
 <p class="resume-contact">${contactBits.join(' · ')}</p>
 </header>
-<p class="resume-actions">${f ? `<a class="btn btn-primary" href="${root}${PDF_NAME}" download>Download PDF (${f.size})</a> ` : ''}<button class="btn btn-secondary" type="button" data-print hidden>Print</button> <a class="resume-back" href="${root}#work">See case studies</a></p>
+<p class="resume-actions">${f ? `<a class="btn btn-primary" href="${root}${PDF_NAME}" download>Download resume (PDF, ${f.size})</a> ` : ''}<button class="btn btn-secondary" type="button" data-print hidden>Print</button> <a class="resume-back" href="${root}#work">See case studies</a></p>
 
 ${rsec('summary', 'Summary', `<p>${esc(site.summary)}</p>`)}
 
@@ -418,7 +428,7 @@ ${site.certifications.length ? rsec('certifications', 'Certifications', list(sit
 </div>
 </article>
 </main>
-${contact(root)}`;
+${contact(root, { onResume: true })}`;
 };
 
 // ---------- robots and sitemap ----------
