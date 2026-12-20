@@ -37,7 +37,7 @@ export const site = {
     'Design Systems', 'Responsive Design', 'Accessibility (WCAG)', 'SaaS', 'Figma',
   ],
   experience: [
-    { when: 'Dec 2023 – Apr 2026', role: 'UI/UX Designer', company: 'Bonyan Pishtazane Parbaz' },
+    { when: 'Dec 2023 – Apr 2026', role: 'UI/UX Designer', company: 'Bonyan Pishtazan Parbaz' },
     { when: 'Jul 2022 – Feb 2023', role: 'UI/UX Designer', company: 'Loi Hub' },
     { when: 'Oct 2021 – Jul 2022', role: 'Graphic and UI Designer', company: 'Laris Phone' },
     { when: 'Jun 2020 – Oct 2021', role: 'Visual & Multimedia Designer', company: 'Novin Holding' },
@@ -78,7 +78,7 @@ export const site = {
   // Resume entries, most recent first. start/end are ISO months for <time datetime>.
   roles: [
     {
-      role: 'UI/UX Designer', company: 'Bonyan Pishtazane Parbaz', type: 'Full-time', start: '2023-12', end: '2026-04', cases: ['digilogbook'],
+      role: 'UI/UX Designer', company: 'Bonyan Pishtazan Parbaz', type: 'Full-time', start: '2023-12', end: '2026-04', cases: ['digilogbook'],
       bullets: [
         'Designed 200+ screens for Digilogbook, an aviation-sports management platform.',
         'Helped evolve a single product into a 3-product ecosystem: two web panels and one mobile app.',
@@ -180,7 +180,7 @@ export const projects = [
   {
     slug: 'digilogbook',
     title: 'Digilogbook',
-    client: 'Bonyan Pishtazane Parbaz',
+    client: 'Bonyan Pishtazan Parbaz',
     role: 'UI/UX Designer',
     platforms: 'Web panels, mobile app',
     outcome: '200+ screens; one product grown into a 3-product ecosystem',
