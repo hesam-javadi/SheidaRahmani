@@ -50,7 +50,7 @@ export const site = {
   headline: 'UI/UX & Product Designer',
   altTitles: ['Product Designer', 'UX Designer', 'UI Designer'],
   valueLine: 'I turn fragmented products into one clear, consistent experience.',
-  summary: 'UI/UX designer with 4+ years of design experience, including 4 years designing web and mobile products for aviation, legal-tech and e-commerce. I specialise in complex, multi-role products: mapping information architecture, simplifying workflows and building reusable design systems that engineering teams can scale. Comfortable working end to end, from user research and wireframes to high-fidelity prototypes and developer handoff.',
+  summary: 'UI/UX and Product Designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Specialised in complex, multi-role products: mapping information architecture, simplifying workflows and building reusable design systems that engineering teams can scale. Works end to end, from user research and wireframes to high-fidelity prototypes and developer handoff.',
   // Third-person description for structured data (JSON-LD Person).
   bio: 'Sheida Rahmani is a UI/UX designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce, specialising in complex, multi-role products, information architecture and design systems.',
   contactLede: 'Have a project in mind, or just want to say hello? I’d love to hear from you.',

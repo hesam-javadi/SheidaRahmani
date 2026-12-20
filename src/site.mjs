@@ -50,13 +50,13 @@ const person = () => {
     '@type': 'Person',
     ...(home ? { '@id': `${home}#person`, url: home } : {}),
     name: site.name,
-    jobTitle: site.role,
+    jobTitle: site.headline,
     description: site.bio,
     email: `mailto:${site.email}`,
     ...(home ? { image: absUrl('/assets/img/portrait.webp') } : {}),
     sameAs: [site.linkedin, site.instagram],
     knowsAbout,
-    hasOccupation: { '@type': 'Occupation', name: site.role, skills: knowsAbout.join(', ') },
+    hasOccupation: { '@type': 'Occupation', name: site.headline, skills: knowsAbout.join(', ') },
   };
   if (site.languages.length) p.knowsLanguage = site.languages;
   if (site.education.length) p.alumniOf = site.education.map((e) => ({ '@type': 'EducationalOrganization', name: e.school }));
@@ -169,7 +169,7 @@ export const home = () => {
   const root = '';
   const title = `${site.name} — ${site.headline}`;
   const description =
-    'UI/UX designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Portfolio, case studies and resume.';
+    `${site.headline} with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Portfolio, case studies and resume.`;
   const [first, ...last] = site.name.split(' ');
   const extra = `<meta property="profile:first_name" content="${esc(first)}">\n<meta property="profile:last_name" content="${esc(last.join(' '))}">`;
   return `${page({ root, kind: 'home', title, description, path: '/', ogType: 'profile', image: ogImage(site.portrait.name, site.portrait.alt), jsonLd: profilePage('/'), extra })}
@@ -390,7 +390,7 @@ export const resume = () => {
   return `${page({
     root,
     kind: 'resume',
-    title: `Resume — ${site.name}, ${site.role}`,
+    title: `Resume — ${site.name}, ${site.headline}`,
     description: `Resume of ${site.name}, ${site.headline}: experience, skills, tools and education.`,
     path: '/resume/',
     ogType: 'website',
