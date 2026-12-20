@@ -77,6 +77,18 @@ const profilePage = (path) => ({
   mainEntity: person(),
 });
 
+/** Favicons from Dev 2 (assets/), linked only once the files exist. */
+export const ICONS = ['favicon.svg', 'favicon-32.png', 'apple-touch-icon.png'];
+const hasIcon = (f) => existsSync(new URL(`../assets/${f}`, import.meta.url));
+const icons = (root) =>
+  [
+    hasIcon('favicon.svg') && `<link rel="icon" href="${root}assets/favicon.svg" type="image/svg+xml">`,
+    hasIcon('favicon-32.png') && `<link rel="icon" href="${root}assets/favicon-32.png" type="image/png" sizes="32x32">`,
+    hasIcon('apple-touch-icon.png') && `<link rel="apple-touch-icon" href="${root}assets/apple-touch-icon.png">`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
 const page = ({ root, kind, title, description, path, ogType, image, jsonLd, extra = '' }) => `<!doctype html>
 <html lang="en">
 <head>
@@ -87,6 +99,7 @@ const page = ({ root, kind, title, description, path, ogType, image, jsonLd, ext
 <meta name="author" content="${esc(site.name)}">
 <meta name="theme-color" content="#f4f2ee">
 ${metaTags({ title, description, path, ogType, image, jsonLd, extra, indexable: true })}
+${icons(root)}
 <link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -142,10 +155,10 @@ ${onResume && !pdf() ? '' : `<li>${resumeLink(root, 'btn btn-secondary')}</li>`}
 
 // ---------- home ----------
 
-const card = (p) => {
+const card = (p, i) => {
   const meta = [p.role, p.field].filter(Boolean).map(esc).join(' · ');
   return `<li class="card" data-reveal>
-${picture(p.cover.name, { alt: p.cover.alt, kind: 'card', cls: 'card-media' })}
+${picture(p.cover.name, { alt: p.cover.alt, kind: i === 0 ? 'feature' : 'card', cls: 'card-media' })}
 <h3 class="card-title"><a class="card-link" href="${workPath(p)}">${esc(p.title)}</a></h3>
 <p class="card-meta">${meta} · ${years(p.year)}</p>
 <p class="card-summary">${esc(p.summary)}</p>
@@ -215,7 +228,7 @@ ${site.workPrefs ? `<p class="hero-prefs">${esc(site.workPrefs)}</p>\n` : ''}<p 
 <div class="wrap">
 <h2 id="work-h" class="section-title label" data-reveal>Selected work</h2>
 <ul class="cards">
-${projects.map(card).join('\n')}
+${projects.map((p, i) => card(p, i)).join('\n')}
 </ul>
 </div>
 </section>
@@ -295,7 +308,7 @@ export const work = (p) => {
 <dl class="features">${p.features.map((f) => `<div class="feature"><dt>${esc(f.t)}</dt><dd>${esc(f.d)}</dd></div>`).join('')}</dl>
 ${p.images.slice(2).map((im) => shot(im, root)).join('\n')}`,
     },
-    p.outcome && { id: 'outcome', title: 'Outcome', body: `<div class="prose"><p>${esc(p.outcome)}</p></div>` },
+    // Outcome lives in the At a glance box only (ATS decision).
     { id: 'reflection', title: 'Reflection', body: `<div class="prose">${paras(p.reflection)}</div>` },
   ].filter(Boolean);
 

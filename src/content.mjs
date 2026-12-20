@@ -182,7 +182,6 @@ export const projects = [
     title: 'Digilogbook',
     client: 'Bonyan Pishtazane Parbaz',
     role: 'UI/UX Designer',
-    duration: 'Dec 2023 – Apr 2026',
     platforms: 'Web panels, mobile app',
     outcome: '200+ screens; one product grown into a 3-product ecosystem',
     year: '2024–2026',
