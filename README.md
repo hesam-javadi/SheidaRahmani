@@ -1,29 +1,40 @@
-# Sheida Rahmani — portfolio redesign
+# Sheida Rahmani — portfolio and resume
 
-Three demo directions for the portfolio redesign. Same content, same minimalist language
-(Inter, tight tracking, black and white, 8px corners), three different takes:
+UI/UX & Product Designer portfolio: home, three case studies, an HTML resume and a generated PDF.
+Live at https://hesam-javadi.github.io/SheidaRahmani/ (GitHub Pages serves the repo root).
 
-| Demo | Name | In short |
-| --- | --- | --- |
-| `demo-1/` | Tiles | Closest to the current site: rounded tiles, black hero, floating nav pill |
-| `demo-2/` | Index | Editorial: warm paper, hairlines, works as a large type index |
-| `demo-3/` | Gallery | Dark and image-led: stacking full-screen project cards, nav dock |
+Plain static HTML, CSS and a little vanilla JS. No runtime dependencies.
 
-`index.html` at the root links to all three. Each demo has a home page and the three case studies.
+## Where things live
 
-## How it is built
+| Path | What |
+| --- | --- |
+| `src/content.mjs` | All copy: profile, roles, skills, education, case studies. Edit text here. |
+| `src/site.mjs` | Page templates (markup, metadata, JSON-LD, robots, sitemap) |
+| `src/site.css`, `src/site.js` | Styles (incl. print) and behaviour |
+| `src/picture.mjs`, `src/images.json` | Responsive `<picture>` helper and image manifest |
+| `src/config.mjs` | `SITE_URL` (defaults to the Pages URL) |
+| `assets/` | Fonts, images, favicons, the resume PDF (served as is) |
+| `scripts/resume-pdf.mjs` | Renders `/resume/` to `assets/Sheida-Rahmani-Resume.pdf` |
+| `tools/optimize_images.py` | Image variants (AVIF/WebP, 600/900/full) |
 
-Plain static HTML/CSS with a little vanilla JS, no dependencies.
+Generated and committed (do not edit by hand): `index.html`, `work/`, `resume/`, `robots.txt`,
+`sitemap.xml`, `Sheida-Rahmani-Resume.pdf`, `assets/site.css`, `assets/site.js`.
 
-- `src/content.mjs` — all copy and image references (edit text here)
-- `src/demo1.mjs`, `src/demo1.css` (and 2, 3) — one template and stylesheet per demo
-- `src/chooser.mjs` — the landing page
-- `assets/` — shared CSS and JS, the Inter font, optimised images
-- `build.mjs` — writes the pages
+## Build
 
 ```sh
-node build.mjs            # regenerate index.html and demo-*/
-python3 -m http.server    # preview at http://localhost:8000
+node build.mjs                 # regenerate the site at the repo root
+node scripts/resume-pdf.mjs    # after a resume change: regenerate the PDF (uses the pre-installed Playwright)
+node build.mjs                 # again, so the PDF copy and its size label update
+python3 -m http.server         # preview at http://localhost:8000/
 ```
 
-The generated files are committed so GitHub Pages can serve the branch root as is.
+`SITE_URL=https://example.com node build.mjs` builds for another origin; `SITE_URL= node build.mjs`
+builds without absolute URLs (no canonical, no sitemap).
+
+## Rules
+
+- Never publish phone number, date of birth, country or city.
+- Facts come from Sheida's own resume or her published case studies; nothing invented.
+- The PDF must stay at most 2 pages with no Type 3 fonts (the script checks both).

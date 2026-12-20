@@ -1,9 +1,9 @@
-// All site copy lives here. The three demo templates only decide how it looks.
+// All site copy lives here. src/site.mjs decides how it looks.
 import { readFileSync } from 'node:fs';
 
 const dims = JSON.parse(readFileSync(new URL('./images.json', import.meta.url)));
 
-/** Image helper: returns src (relative to a demo folder) plus intrinsic size. */
+/** Image reference: manifest name, plus intrinsic size and alt text. */
 export const img = (name, alt = '') => ({
   name,
   src: `../assets/img/${name}.webp`,
@@ -19,7 +19,6 @@ export const site = {
   email: 'sheidarahmani.design@gmail.com',
   linkedin: 'https://www.linkedin.com/in/sheidadesign73/',
   instagram: 'https://www.instagram.com/sheidarahmani.design',
-  tagline: 'UI/UX designer turning fragmented products into cohesive, intuitive experiences.',
   blurb: '4+ years across aviation, legal-tech and e-commerce.',
   status: 'Open to full-time roles and freelance projects',
   about: [
@@ -31,22 +30,11 @@ export const site = {
     { n: '3', l: 'Industries' },
     { n: '4', l: 'Product teams' },
   ],
-  services: [
-    'UX Design', 'UI Design', 'Mobile App Design', 'User Research', 'Information Architecture',
-    'User Flows', 'Wireframing', 'Prototyping', 'Usability Testing', 'A/B Testing',
-    'Design Systems', 'Responsive Design', 'Accessibility (WCAG)', 'SaaS', 'Figma',
-  ],
-  experience: [
-    { when: 'Dec 2023 – Apr 2026', role: 'UI/UX Designer', company: 'Bonyan Pishtazan Parbaz' },
-    { when: 'Jul 2022 – Feb 2023', role: 'UI/UX Designer', company: 'Loi Hub' },
-    { when: 'Oct 2021 – Jul 2022', role: 'Graphic and UI Designer', company: 'Laris Phone' },
-    { when: 'Jun 2020 – Oct 2021', role: 'Visual & Multimedia Designer', company: 'Novin Holding' },
-  ],
   portrait: img('portrait', 'Portrait of Sheida Rahmani'),
 
   // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1); facts from
   // Mohsen's answers and Sheida's own resume (team/inputs/). Never publish phone, date of birth,
-  // country or city. The demos above keep using tagline/services/experience[].when.
+  // country or city.
   headline: 'UI/UX & Product Designer',
   altTitles: ['Product Designer', 'UX Designer', 'UI Designer'],
   valueLine: 'I turn fragmented products into one clear, consistent experience.',
@@ -168,7 +156,6 @@ export const projects = [
       'Looking back, the most valuable outcome wasn’t a single feature, but creating a foundation that allowed multiple products to feel like one cohesive experience while remaining flexible enough to evolve as the platform grew.',
     ],
     cover: img('loi-hub-cover', 'Loi Hub shown on a tablet and a phone resting on a stone ledge'),
-    coverSm: img('loi-hub-cover-sm'),
     images: [
       img('loi-hub-1', 'Conceptual map of Loi Hub: learning, podcasts, lifestyle, jobs, workspace and network around one unified ecosystem'),
       img('loi-hub-2', 'Loi Hub mobile screens before and after the redesign'),
@@ -226,7 +213,6 @@ export const projects = [
       'It also reinforced the importance of balancing user needs, business requirements, and organizational constraints to create a product that is both practical and scalable.',
     ],
     cover: img('digilogbook-cover', 'Digilogbook start screen on a phone floating in a dark studio'),
-    coverSm: img('digilogbook-cover-sm'),
     images: [
       img('digilogbook-1', 'Conceptual map of Digilogbook: pilots, analytics, clubs, safety, organizations and competitions around one ecosystem'),
       img('digilogbook-2', 'Digilogbook on laptop, tablet and phone'),
@@ -285,7 +271,6 @@ export const projects = [
       'Looking back, the most valuable lesson was learning how to create an experience that encouraged meaningful professional conversations while keeping the interface approachable, scalable, and aligned with a larger product ecosystem.',
     ],
     cover: img('salon-cover', 'salón app screens laid out on a dark surface'),
-    coverSm: img('salon-cover-sm'),
     images: [
       img('salon-1', 'salón product map: user needs, core challenges and the design approach'),
       img('salon-2', 'salón feed, menu and welcome screens on three phones'),
