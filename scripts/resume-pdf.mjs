@@ -2,6 +2,9 @@
 // Playwright + Chromium (not a site dependency). Run `node build.mjs` first, then:
 //   node scripts/resume-pdf.mjs            (then `node build.mjs` again to pick up the PDF)
 // Uses the print stylesheet in site.css. Fails if the PDF is longer than 2 pages (ats.md §2.3).
+// The site's variable Inter makes Chromium embed Type 3 fonts, which some ATS parsers cannot read,
+// so the PDF uses static Inter cuts (scripts/fonts/, OFL, from @fontsource/inter 5.3.2) and the
+// script fails if any Type 3 font remains.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -36,6 +39,19 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/resume/`, { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
+  // Static Inter for the PDF only: 400 / 500 / 600, matched by weight range.
+  const face = async (file, range) =>
+    `@font-face{font-family:'Inter Static';font-style:normal;font-weight:${range};src:url(data:font/woff2;base64,${(
+      await readFile(join(repo, 'scripts', 'fonts', file))
+    ).toString('base64')}) format('woff2')}`;
+  await page.addStyleTag({
+    content: [
+      await face('inter-latin-400-normal.woff2', '100 449'),
+      await face('inter-latin-500-normal.woff2', '450 549'),
+      await face('inter-latin-600-normal.woff2', '550 900'),
+      `*{font-family:'Inter Static',Arial,sans-serif !important;font-variation-settings:normal !important}`,
+    ].join('\n'),
+  });
   await page.evaluate(() => document.fonts.ready);
   const pdf = await page.pdf({
     path: out,
@@ -46,7 +62,12 @@ try {
     tagged: true,
     outline: true,
   });
-  const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+  const raw = pdf.toString('latin1');
+  const pages = (raw.match(/\/Type\s*\/Page[^s]/g) || []).length;
+  if (/\/Subtype\s*\/Type3/.test(raw)) {
+    console.error('Resume PDF embeds Type 3 fonts; ATS parsers may not read them.');
+    process.exitCode = 1;
+  }
   console.log(`Wrote ${out} (${Math.round(pdf.length / 1024)} KB, ${pages} page${pages === 1 ? '' : 's'}).`);
   if (pages > 2) {
     console.error('Resume PDF is longer than 2 pages; tighten the print styles or copy.');

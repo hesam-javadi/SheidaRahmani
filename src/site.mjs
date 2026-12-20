@@ -430,8 +430,9 @@ export const resume = () => {
     site.workPrefs && esc(site.workPrefs),
     `<a href="mailto:${site.email}">${site.email}</a>`,
     `<a href="${site.linkedin}">${site.linkedin.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a>`,
-    home && `<a href="${home}">${home.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>`,
   ].filter(Boolean);
+  // Portfolio URL on its own line so a wrapped line never starts with a separator.
+  const portfolio = home ? `<br><a href="${home}">${home.replace(/^https?:\/\//, '').replace(/\/$/, '')}</a>` : '';
   const list = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 
   return `${page({
@@ -451,7 +452,7 @@ ${header(root, 'resume')}
 <header class="resume-head">
 <h1 id="resume-h" class="resume-name">${esc(site.name)}</h1>
 <p class="resume-role">${esc(site.headline)}</p>
-<p class="resume-contact">${contactBits.join(' · ')}</p>
+<p class="resume-contact">${contactBits.join(' · ')}${portfolio}</p>
 </header>
 <p class="resume-actions">${f ? `<a class="btn btn-primary" href="${root}${PDF_NAME}" download>Download resume (PDF, ${f.size})</a> ` : ''}<button class="btn btn-secondary" type="button" data-print hidden>Print</button> <a class="resume-back" href="${root}#work">See case studies</a></p>
 
