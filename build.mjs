@@ -9,6 +9,7 @@ import * as demo2 from './src/demo2.mjs';
 import * as demo3 from './src/demo3.mjs';
 import { chooser } from './src/chooser.mjs';
 import * as prod from './src/site.mjs';
+import { prod as prodMode } from './src/config.mjs';
 import { imageFiles } from './src/picture.mjs';
 
 const root = new URL('./', import.meta.url);
@@ -22,15 +23,18 @@ const copy = (from, to) => {
   copyFileSync(new URL(from, root), new URL(to, root));
 };
 
-// Review demos.
-[demo1, demo2, demo3].forEach((demo, i) => {
+// Review demos. A production build (--prod / SITE_MODE=production) writes only site/, so it can
+// never leave modified demo files to be committed by accident.
+if (!prodMode) [demo1, demo2, demo3].forEach((demo, i) => {
   const dir = `demo-${i + 1}/`;
   out(`${dir}index.html`, demo.home());
   for (const p of projects) out(`${dir}${p.slug}.html`, demo.work(p));
   copy(`src/demo${i + 1}.css`, `${dir}style.css`);
 });
-out('index.html', chooser());
-out('.nojekyll', '');
+if (!prodMode) {
+  out('index.html', chooser());
+  out('.nojekyll', '');
+}
 
 // Production site. Rebuilt from scratch so removed pages and images do not linger.
 rmSync(new URL('site/', root), { recursive: true, force: true });
@@ -49,4 +53,4 @@ for (const name of images) for (const f of imageFiles(name)) copy(`assets/img/${
 if (existsSync(prod.OG_JPG)) copy('assets/img/og.jpg', 'site/assets/img/og.jpg');
 if (existsSync(prod.PDF_SOURCE)) copy(`assets/${prod.PDF_NAME}`, `site/${prod.PDF_NAME}`);
 
-console.log(`Built 3 demos × ${projects.length + 1} pages + index, and site/ (${prod.paths().length} pages${sitemap ? ' + sitemap' : ', no sitemap: SITE_URL unset'}).`);
+console.log(`Built ${prodMode ? 'production only: ' : `3 demos × ${projects.length + 1} pages + index, and `}site/ (${prod.paths().length} pages${sitemap ? ' + sitemap' : ', no sitemap: SITE_URL unset'}).`);
