@@ -9,6 +9,7 @@ const manifest = JSON.parse(readFileSync(new URL('./images.json', import.meta.ur
 /** `sizes` that match the layout in src/site.css. */
 export const SIZES = {
   card: '(min-width: 82.5rem) 40rem, (min-width: 48rem) 50vw, 100vw',
+  feature: 'min(100vw, 82.5rem)', // first work card, full row from 48rem
   cover: 'min(100vw, 82.5rem)',
   shot: '(min-width: 64rem) min(72vw, 62rem), 100vw',
   portrait: '(min-width: 48rem) min(33vw, 27rem), 100vw',
