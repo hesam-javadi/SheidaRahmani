@@ -1,5 +1,6 @@
 // Small helpers shared by the three demo templates.
 import { site, projects } from './content.mjs';
+import { prod, absUrl } from './config.mjs';
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,7 +19,35 @@ export const picture = (im, { eager = false, cls = '', sizes = '100vw', small } 
   } decoding="async">`;
 };
 
-export const head = ({ title, description, demo, themeColor = '#ffffff' }) => `<!doctype html>
+/** JSON for a <script type="application/ld+json">, safe against `</script>` in strings. */
+const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/**
+ * Document head. Optional hooks:
+ *  - path: site path of the page (e.g. '/', '/loi-hub.html'); with SITE_URL set it adds
+ *    canonical and og:url.
+ *  - image: { src, w, h, alt } for og:image (needs SITE_URL for an absolute URL).
+ *  - jsonLd: object or array of objects, each written as its own JSON-LD script.
+ *  - extra: raw HTML appended to the head.
+ * Review builds stay noindex; production builds are indexable.
+ */
+export const head = ({ title, description, demo, themeColor = '#ffffff', path, image, ogType = 'website', jsonLd, extra = '' }) => {
+  const url = path ? absUrl(path) : '';
+  const imgUrl = image && absUrl(image.src.replace(/^(\.\.\/)+/, '/'));
+  const meta = [
+    prod ? '' : '<meta name="robots" content="noindex">',
+    url ? `<link rel="canonical" href="${esc(url)}">` : '',
+    `<meta property="og:type" content="${esc(ogType)}">`,
+    `<meta property="og:site_name" content="${esc(site.name)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    url ? `<meta property="og:url" content="${esc(url)}">` : '',
+    imgUrl ? `<meta property="og:image" content="${esc(imgUrl)}">\n<meta property="og:image:width" content="${image.w}">\n<meta property="og:image:height" content="${image.h}">\n<meta property="og:image:alt" content="${esc(image.alt)}">` : '',
+    `<meta name="twitter:card" content="${imgUrl ? 'summary_large_image' : 'summary'}">`,
+    ...[].concat(jsonLd || []).map((d) => `<script type="application/ld+json">${ldJson(d)}</script>`),
+    extra,
+  ].filter(Boolean).join('\n');
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -26,7 +55,7 @@ export const head = ({ title, description, demo, themeColor = '#ffffff' }) => `<
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="${themeColor}">
-<meta name="robots" content="noindex">
+${meta}
 <link rel="preload" href="../assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/base.css">
 <link rel="stylesheet" href="style.css">
@@ -34,6 +63,7 @@ export const head = ({ title, description, demo, themeColor = '#ffffff' }) => `<
 </head>
 <body class="${demo}">
 <a class="skip" href="#main">Skip to content</a>`;
+};
 
 export const foot = () => `<script src="../assets/site.js" defer></script>
 </body>
@@ -41,7 +71,7 @@ export const foot = () => `<script src="../assets/site.js" defer></script>
 `;
 
 /** Little chip that lets the reviewer hop between the three demos. */
-export const switcher = (n) => `<aside class="switcher" aria-label="Demo switcher">
+export const switcher = (n) => prod ? '' : `<aside class="switcher" aria-label="Demo switcher">
 <a href="../" title="All demos" aria-label="All demos"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1zM7 7h4v4H7z" fill="currentColor"/></svg></a>
 ${[1, 2, 3].map((i) => `<a href="../demo-${i}/"${i === n ? ' aria-current="true"' : ''} title="Demo ${i}">${i}</a>`).join('')}
 </aside>`;
