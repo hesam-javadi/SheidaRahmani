@@ -1,12 +1,16 @@
 // Shared behaviour for the demos. Everything here is progressive enhancement.
 (() => {
   const root = document.documentElement;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Read live, so turning on "reduce motion" mid-visit takes effect without a reload.
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced = () => motion.matches;
 
   // Reveal on scroll.
   const reveals = document.querySelectorAll('[data-reveal]');
-  if ('IntersectionObserver' in window && !reduced) {
-    const io = new IntersectionObserver(
+  const showAll = () => reveals.forEach((el) => el.classList.add('in'));
+  let io = null;
+  if ('IntersectionObserver' in window && !reduced()) {
+    io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
@@ -19,8 +23,13 @@
     );
     reveals.forEach((el) => io.observe(el));
   } else {
-    reveals.forEach((el) => el.classList.add('in'));
+    showAll();
   }
+  motion.addEventListener?.('change', () => {
+    if (!reduced()) return;
+    io?.disconnect();
+    showAll();
+  });
 
   // Lets the header react once the page has moved.
   const onScroll = () => root.toggleAttribute('data-scrolled', window.scrollY > 12);
@@ -48,8 +57,8 @@
     const imgs = [...preview.children];
     let x = 0, y = 0, tx = 0, ty = 0, raf = 0, live = false;
     const tick = () => {
-      x += (tx - x) * (reduced ? 1 : 0.14);
-      y += (ty - y) * (reduced ? 1 : 0.14);
+      x += (tx - x) * (reduced() ? 1 : 0.14);
+      y += (ty - y) * (reduced() ? 1 : 0.14);
       preview.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       raf = live || Math.abs(tx - x) > 0.5 || Math.abs(ty - y) > 0.5 ? requestAnimationFrame(tick) : 0;
     };
