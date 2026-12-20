@@ -1,5 +1,7 @@
 # CTO decision: direction, spec and build split
 
+> **Historical record (release, 2026-12-20).** The review demos, chooser and `site/` folder described below were removed at release. The production site now builds to the repo root (`node build.mjs`); see `README.md` for the current layout.
+
 Status: APPROVED by CTO, 2026-12-20. Supersedes the open questions in the four proposals.
 
 ## 1. Direction
