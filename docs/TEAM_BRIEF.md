@@ -33,6 +33,7 @@ resume: a recruiter or ATS can parse name, title, contact, experience, skills, e
 - ATS / resume expert: cmsg_01EardRJ7mehaMxcrvXEVqWo5w2A5MKEyWMxpfVnHAhto6
 - Developer 1: cmsg_01EardRJ7mehaMxcrvXEVqWoN4qvvnhG1EU6EVxV3xz7e1
 - Developer 2: cmsg_01EardRJ7mehaMxcrvXEVqWoGbNbZBq8fphQfHuiBNpzST
+- QA tester: (thread id to be added)
 
 ## Process
 **Phase 1, proposals (now).** Designers and ATS expert each write ONE file in
@@ -54,9 +55,13 @@ non-visual groundwork (see Phase 3 split) on your own branches. Tell the CTO thr
   `assets/base.css`, `assets/site.js`, images (srcset/AVIF), print stylesheet, motion.
 - Need a change in the other dev's files? Ask them in their thread, don't edit it yourself.
 - Each PR needs: a designer sign-off (visual/UX/a11y as relevant), ATS sign-off when it touches content
-  or metadata, then CTO approval. Only the CTO merges into the integration branch.
+  or metadata, then a PASS from the QA tester, then CTO approval. Only the CTO merges into the integration branch.
 - Rules: no new dependencies without CTO OK; copy only in `src/content.mjs`; run `node build.mjs` and
   commit the output; screenshots at 375px and 1280px in every PR.
+
+**QA.** The QA tester tests every PR (build runs, pages render at 375/768/1280, links, keyboard,
+Lighthouse, no regressions) and posts PASS or FAIL with findings in their thread and to the CTO.
+The release PR also needs a full QA pass.
 
 **Phase 4, release.** CTO opens one PR from the integration branch to the default branch.
 Mohsen approves before anything is merged there.
