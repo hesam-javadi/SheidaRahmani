@@ -45,7 +45,7 @@ const workPath = (p) => `work/${p.slug}/`;
 
 const person = () => {
   const home = absUrl('/');
-  const knowsAbout = [...site.skills.flatMap((g) => g.items), ...site.tools];
+  const knowsAbout = [...site.skills, ...site.tools].flatMap((g) => g.items);
   const p = {
     '@type': 'Person',
     ...(home ? { '@id': `${home}#person`, url: home } : {}),
@@ -58,7 +58,7 @@ const person = () => {
     knowsAbout,
     hasOccupation: { '@type': 'Occupation', name: site.headline, skills: knowsAbout.join(', ') },
   };
-  if (site.languages.length) p.knowsLanguage = site.languages.map((name) => ({ '@type': 'Language', name }));
+  if (site.languages.length) p.knowsLanguage = site.languages;
   if (site.education.length) p.alumniOf = site.education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.school }));
   if (site.education.length)
     p.hasCredential = site.education.map((e) => ({
@@ -166,7 +166,7 @@ ${cases.length ? `<p class="role-case">${cases.map((p) => `<a href="${root}${wor
 const skillGroups = () =>
   [
     ...site.skills,
-    ...(site.tools.length ? [{ group: 'Tools', items: site.tools }] : []),
+    ...(site.tools.length ? [{ group: 'Tools', items: site.tools.flatMap((g) => g.items) }] : []),
     ...(site.languages.length ? [{ group: 'Languages', items: site.languages }] : []),
   ]
     .map(
@@ -176,7 +176,7 @@ const skillGroups = () =>
     )
     .join('\n');
 
-const yearSpan = (e) => `<time datetime="${e.start}">${e.start}</time>–<time datetime="${e.end}">${e.end}</time>`;
+const yearSpan = (e) => `<time datetime="${e.start}">${e.start}</time> – <time datetime="${e.end}">${e.end}</time>`;
 
 const degrees = () => `<ol class="degrees">
 ${site.education
@@ -270,6 +270,7 @@ const glanceRows = (p) =>
     ['Year', p.year],
     ['Duration', p.duration],
     ['Team', p.team],
+    ['Platforms', p.platforms],
     ['Field', p.field],
     ['Services', p.services && p.services.join(', ')],
     ['Outcome', p.outcome],
@@ -454,8 +455,8 @@ ${rsec(
 )}
 
 ${rsec('skills', 'Skills', site.skills.map((g) => `<p class="resume-skill"><strong>${esc(g.group)}:</strong> ${g.items.map(esc).join(', ')}</p>`).join('\n'))}
-${site.tools.length ? rsec('tools', 'Tools', `<p>${site.tools.map(esc).join(', ')}</p>`) : ''}
-${site.education.length ? rsec('education', 'Education', site.education.map((e) => `<p class="resume-degree"><strong>${esc(e.degree)}</strong>, ${esc(e.school)}, ${yearSpan(e)}</p>`).join('\n')) : ''}
+${site.tools.length ? rsec('tools', 'Tools', site.tools.map((g) => `<p class="resume-skill"><strong>${esc(g.group)}:</strong> ${g.items.map(esc).join(', ')}</p>`).join('\n')) : ''}
+${site.education.length ? rsec('education', 'Education', site.education.map((e) => `<article class="resume-degree"><h3>${esc(e.degree)}</h3><p>${esc(e.school)}</p><p>${yearSpan(e)}</p></article>`).join('\n')) : ''}
 ${site.languages.length ? rsec('languages', 'Languages', `<p>${site.languages.map(esc).join(', ')}</p>`) : ''}
 ${site.certifications.length ? rsec('certifications', 'Certifications', list(site.certifications)) : ''}
 </div>
