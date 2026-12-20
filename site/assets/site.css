@@ -585,23 +585,12 @@ time,
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* An odd last card takes the full row (wide crop) instead of leaving a hole. */
-  .card:last-child:nth-child(odd) {
+  /* Lead project across the full row at 16:9, the rest 2-up at 4:3 (designer-1). */
+  .card:first-child {
     grid-column: 1 / -1;
   }
-  .card:last-child:nth-child(odd) .card-media img {
-    aspect-ratio: 2 / 1;
-  }
-}
-@media (min-width: 64rem) {
-  .cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .card:last-child:nth-child(odd) {
-    grid-column: auto;
-  }
-  .card:last-child:nth-child(odd) .card-media img {
-    aspect-ratio: 4 / 3;
+  .card:first-child .card-media img {
+    aspect-ratio: 16 / 9;
   }
 }
 
@@ -655,9 +644,16 @@ time,
     max-width: none;
     align-self: start;
   }
+  .about > .wrap {
+    grid-template-rows: auto auto 1fr;
+  }
   .about-text,
   .stats {
     grid-column: 6 / -1;
+    align-self: start;
+  }
+  .stats {
+    margin-top: var(--s2);
   }
 }
 
@@ -1038,8 +1034,14 @@ time,
 }
 
 .case-next {
-  display: grid;
   margin-top: var(--section);
+}
+.case-next-inner {
+  display: grid;
+}
+.case-next-inner::before {
+  content: '';
+  grid-column: 1 / -1;
   border-top: 1px solid var(--line);
 }
 .case-next-link {
@@ -1047,7 +1049,9 @@ time,
   flex-direction: column;
   gap: var(--s1);
   padding-block: var(--s5);
-  border-bottom: 1px solid var(--line);
+}
+.case-next-link + .case-next-link {
+  border-top: 1px solid var(--line);
 }
 .case-next-label {
   font-size: var(--fs-label);
@@ -1065,8 +1069,16 @@ time,
   text-align: right;
 }
 @media (min-width: 48rem) {
-  .case-next {
+  .case-next-inner {
     grid-template-columns: 1fr 1fr;
+    column-gap: var(--gutter);
+  }
+  .case-next-link + .case-next-link {
+    border-top: 0;
+  }
+  .case-next-link:only-of-type,
+  .case-next-link[rel='next']:first-of-type {
+    grid-column: 2;
   }
 }
 @media (hover: hover) and (pointer: fine) {
@@ -1350,6 +1362,19 @@ time,
   .job ul,
   .resume-projects {
     margin-top: 4pt;
+    padding-left: 0;
+    list-style: none;
+  }
+  /* Bullet as real text so PDF extraction keeps it (ats.md follow-up). */
+  .resume li {
+    padding-left: 1em;
+    text-indent: -1em;
+  }
+  .resume li::before {
+    content: '\2022\00a0';
+    display: inline-block;
+    width: 1em;
+    text-indent: 0;
   }
   .job li + li,
   .resume-projects li + li {
