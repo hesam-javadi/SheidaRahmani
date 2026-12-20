@@ -585,6 +585,24 @@ time,
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* An odd last card takes the full row (wide crop) instead of leaving a hole. */
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .card:last-child:nth-child(odd) .card-media img {
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (min-width: 64rem) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .card:last-child:nth-child(odd) .card-media img {
+    aspect-ratio: 4 / 3;
+  }
 }
 
 /* ------------------------------------------------------------------ about */

@@ -1,0 +1,1373 @@
+/* Sheida Rahmani — production stylesheet (Developer 2).
+   Self-contained: fonts, reset, tokens, layout, components, motion, print.
+   Specs: designer-1.md (tokens, type, components), designer-3.md §3 (hard gates),
+   ats.md §2.3 (resume print), markup-contract.md (class names).
+   Mobile first. Layout breakpoints: 48rem (768) and 64rem (1024), in rem so they follow user font size. */
+
+/* ------------------------------------------------------------------ fonts */
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(fonts/inter-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ----------------------------------------------------------------- tokens */
+:root {
+  /* colour (designer-1, contrast checked by designer-3) */
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --ink: #111110; /* 16.9:1 on --bg */
+  --mute: #5f5a53; /* 6.1:1 on --bg, 6.8:1 on --surface */
+  --line: rgba(17, 17, 16, 0.14);
+  --line-strong: rgba(17, 17, 16, 0.55); /* UI borders, ≥ 3:1 */
+  --accent: #2f5d50; /* 6.7:1 on --bg */
+  --focus: var(--accent);
+  --btn-hover: #2a2a28;
+  --tint: rgba(17, 17, 16, 0.06);
+
+  /* type */
+  --font: Inter, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --fs-display: clamp(3rem, 9vw, 9.5rem);
+  --fs-h1: clamp(2.25rem, 5vw, 4.5rem);
+  --fs-h2: clamp(1.625rem, 2.8vw, 2.5rem);
+  --fs-h3: 1.25rem;
+  --fs-card: clamp(1.375rem, 2vw, 1.75rem);
+  --fs-body: 1rem;
+  --fs-prose: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  --fs-small: 0.9375rem;
+  --fs-label: 0.8125rem; /* 13px floor: weight 500 + --mute only */
+
+  /* space (8pt) */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+  --s9: 6rem;
+  --s10: 8rem;
+  --section: clamp(4rem, 10vw, 8rem);
+  --gutter: clamp(1rem, 2vw, 2rem);
+  --max: 82.5rem; /* 1320px */
+  --measure: 66ch;
+  --radius: 8px;
+  --header-h: 3.5rem;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* The black closing block (contact + footer) and any dark surface. */
+[data-surface='dark'] {
+  --bg: #0e0e0d;
+  --surface: #1a1a18;
+  --ink: #f2f1ee;
+  --mute: #a3a09a; /* 7.4:1 */
+  --line: rgba(242, 241, 238, 0.16);
+  --line-strong: rgba(242, 241, 238, 0.6);
+  --accent: #8fc7b4;
+  --focus: #8fc7b4; /* 10.1:1; #2f5d50 would be 2.6:1 here */
+  --btn-hover: #e4e2dd;
+  --tint: rgba(242, 241, 238, 0.1);
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + var(--s4));
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  letter-spacing: -0.011em; /* negative tracking stays small on body text (designer-3 §3.2) */
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 450;
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+img {
+  height: auto;
+}
+picture {
+  display: block;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+time,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* -------------------------------------------------------------- utilities */
+.vh,
+.contact-status {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wrap {
+  width: 100%;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.mute {
+  color: var(--mute);
+}
+.label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase; /* source text stays normal case (ats.md) */
+  color: var(--mute);
+}
+.skip {
+  position: absolute;
+  left: var(--s2);
+  top: -5rem;
+  z-index: 100;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--bg);
+}
+.skip:focus {
+  top: var(--s2);
+}
+
+/* Inline links inside running text: always underlined, so they are not colour-only. */
+.prose a,
+.role-case a,
+.job-case a,
+.resume-contact a,
+.resume-projects a,
+.contact-lede a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--line-strong);
+}
+
+/* Stand-alone small links (not inside a sentence): at least a 24px target (WCAG 2.5.8). */
+.role-case a,
+.job-case a,
+.crumb a {
+  display: inline-block;
+  padding-block: 0.25rem;
+}
+
+/* Underline that grows on hover (nav, footer, contact links). */
+.top-nav a,
+.foot-top,
+.contact-links a:not(.btn),
+.contact-mail,
+.resume-back,
+.crumb a,
+.toc-list a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.3s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .top-nav a:hover,
+  .foot-top:hover,
+  .contact-links a:not(.btn):hover,
+  .contact-mail:hover,
+  .resume-back:hover,
+  .crumb a:hover,
+  .toc-list a:hover {
+    background-size: 100% 1px;
+  }
+  .prose a:hover,
+  .role-case a:hover,
+  .job-case a:hover,
+  .resume-contact a:hover,
+  .resume-projects a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 44px; /* touch target */
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn .icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--btn-hover);
+    border-color: var(--btn-hover);
+  }
+  .btn-secondary:hover {
+    background: var(--tint);
+  }
+}
+.btn[data-copied] {
+  pointer-events: none;
+}
+
+/* ----------------------------------------------------------------- header */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid transparent;
+  background: var(--bg);
+  transition: border-color 0.2s;
+}
+/* The one allowed backdrop-filter (designer-3 §3.7), solid fallback above. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .top {
+    background: rgba(244, 242, 238, 0.86);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+[data-scrolled] .top {
+  border-bottom-color: var(--line);
+}
+.top-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: var(--header-h);
+}
+.top-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.top-name-short {
+  display: none;
+}
+.top-nav {
+  display: flex;
+  align-items: center;
+}
+.top-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  background-position: 0.75rem calc(100% - 0.6rem);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.top-nav a:last-child {
+  margin-right: -0.75rem;
+}
+.top-nav a[aria-current] {
+  background-size: calc(100% - 1.5rem) 1px;
+  color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .top-nav a:hover {
+    background-size: calc(100% - 1.5rem) 1px;
+  }
+}
+/* Under 400px: "Sheida R." (full name kept for screen readers). */
+@media (max-width: 24.99rem) {
+  .top-name-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .top-name-short {
+    display: inline;
+  }
+  .top-nav a {
+    padding-inline: 0.5rem;
+    background-position: 0.5rem calc(100% - 0.6rem);
+  }
+  .top-nav a:last-child {
+    margin-right: -0.5rem;
+  }
+  .top-nav a[aria-current] {
+    background-size: calc(100% - 1rem) 1px;
+  }
+}
+/* Still too tight (large user font size, or < 340px): About goes first. */
+@media (max-width: 21.5rem) {
+  .top-nav-about {
+    display: none !important;
+  }
+}
+
+/* --------------------------------------------------------------- sections */
+.section {
+  padding-block: var(--section) 0;
+}
+.section-title {
+  margin-bottom: var(--s6);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.prose {
+  max-width: var(--measure);
+  font-size: var(--fs-prose);
+  line-height: 1.6;
+}
+.prose > * + * {
+  margin-top: 1em;
+}
+
+/* ------------------------------------------------------------------- hero */
+.hero {
+  padding-block: clamp(2.5rem, 8vw, 7rem) 0;
+}
+.hero-name {
+  font-size: min(var(--fs-display), 13vw);
+  font-weight: 450;
+  line-height: 0.95;
+  letter-spacing: -0.055em;
+  margin-left: -0.04em; /* optical alignment of the large S */
+}
+.hero-role {
+  margin-top: var(--s5);
+  font-size: var(--fs-h2);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+.hero-value {
+  max-width: 34rem;
+  margin-top: var(--s4);
+  font-size: var(--fs-prose);
+  line-height: 1.5;
+}
+.hero-meta {
+  margin-top: var(--s2);
+  color: var(--mute);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s5);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.status-dot {
+  position: relative;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.status-dot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s var(--ease) infinite;
+}
+@keyframes pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin-top: var(--s5);
+}
+@media (max-width: 30rem) {
+  .hero-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ------------------------------------------------------------- work cards */
+.cards {
+  display: grid;
+  gap: var(--s7) var(--gutter);
+}
+.card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  column-gap: var(--s4);
+  border-radius: var(--radius);
+}
+.card-media {
+  grid-column: 1 / -1;
+  margin-bottom: var(--s4);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.card-media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.card-title {
+  grid-column: 1;
+  font-size: var(--fs-card);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+/* One link per card (designer-3 §3.4), hit area stretched over the card. */
+.card-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius);
+}
+.card-link:focus-visible {
+  outline: none;
+}
+.card:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px; /* on the card, outside the image, never clipped */
+}
+.card:has(.card-link:focus):not(:has(.card-link:focus-visible)) {
+  outline: none;
+}
+.card-year {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: baseline;
+  padding-top: 0.35em;
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.card-meta,
+.card-summary {
+  grid-column: 1 / -1;
+  margin-top: var(--s1);
+  font-size: var(--fs-small);
+}
+.card-meta {
+  color: var(--mute);
+}
+.card-summary {
+  margin-top: var(--s2);
+  max-width: 40ch;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .card-media img {
+    transform: scale(1.02);
+  }
+}
+@media (min-width: 48rem) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* An odd last card takes the full row (wide crop) instead of leaving a hole. */
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .card:last-child:nth-child(odd) .card-media img {
+    aspect-ratio: 2 / 1;
+  }
+}
+@media (min-width: 64rem) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+  .card:last-child:nth-child(odd) .card-media img {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+/* ------------------------------------------------------------------ about */
+.about > .wrap {
+  display: grid;
+  gap: var(--s6) var(--gutter);
+}
+.about-portrait {
+  max-width: 22rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.about-portrait img {
+  width: 100%;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+  max-width: var(--measure);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.stat {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--s1);
+}
+.stat dd {
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.stat dt {
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+@media (min-width: 48rem) {
+  .about > .wrap {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .about .section-title {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .about-portrait {
+    grid-column: 1 / span 4;
+    grid-row: 2 / span 2;
+    max-width: none;
+    align-self: start;
+  }
+  .about-text,
+  .stats {
+    grid-column: 6 / -1;
+  }
+}
+
+/* ------------------------------------------------------------- experience */
+.roles {
+  border-bottom: 1px solid var(--line);
+}
+.role {
+  display: grid;
+  gap: var(--s1) var(--gutter);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.role-title {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.role-org {
+  font-size: var(--fs-body);
+}
+.role-loc,
+.role-dates {
+  color: var(--mute);
+}
+.role-dates {
+  font-size: var(--fs-small);
+}
+.role-points {
+  max-width: var(--measure);
+  margin-top: var(--s3);
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.role-points li + li {
+  margin-top: var(--s2);
+}
+.role-points li::marker {
+  color: var(--mute);
+}
+.role-case {
+  margin-top: var(--s2);
+  font-size: var(--fs-small);
+}
+@media (min-width: 48rem) {
+  .role {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: baseline;
+  }
+  .role-dates {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+  }
+  .role > :not(.role-dates) {
+    grid-column: 4 / -1;
+  }
+}
+
+/* ----------------------------------------------------------------- skills */
+.skill-groups {
+  display: grid;
+  gap: var(--s6) var(--gutter);
+}
+.skill-group-title {
+  margin-bottom: var(--s3);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.skill-list li {
+  padding-block: var(--s2);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 48rem) {
+  .skill-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 64rem) {
+  .skill-groups {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+}
+
+/* ------------------------------------------------------ contact + footer */
+.contact {
+  margin-top: var(--section);
+  padding-block: var(--section) var(--s7);
+}
+.contact-title {
+  font-size: var(--fs-h1);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.contact-lede {
+  max-width: 36rem;
+  margin-top: var(--s4);
+  color: var(--mute);
+  font-size: var(--fs-prose);
+}
+.contact-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s7);
+}
+.contact-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(1.25rem, 3.4vw, 2.5rem);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s6);
+}
+.contact-links a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 44px;
+  background-position: 0 calc(100% - 0.55rem);
+}
+.icon-ext {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.foot {
+  padding-block: var(--s3) var(--s5);
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.foot-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.foot-inner > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.foot-top {
+  background-position: 0 calc(100% - 0.6rem);
+}
+
+/* -------------------------------------------------------------- case study */
+.case-head {
+  padding-block: clamp(2rem, 6vw, 5rem) var(--s6);
+}
+.crumb {
+  margin-bottom: var(--s5);
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.crumb a {
+  color: var(--ink);
+  background-position: 0 calc(100% - 0.25rem);
+}
+.case-title {
+  font-size: var(--fs-h1);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.case-headline {
+  max-width: 40rem;
+  margin-top: var(--s4);
+  font-size: var(--fs-prose);
+  line-height: 1.5;
+  color: var(--mute);
+}
+.case-cover {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.case-cover img {
+  width: 100%;
+}
+.case-body {
+  display: grid;
+  gap: var(--s7) var(--gutter);
+  padding-top: var(--s7);
+}
+.case-side {
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
+}
+.glance {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.glance-title,
+.toc-title {
+  margin-bottom: var(--s4);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.glance-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem var(--gutter);
+}
+.glance-row dt {
+  margin-bottom: var(--s1);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.glance-row dd {
+  font-size: var(--fs-body);
+}
+.glance-row dd + dd {
+  margin-top: 0.125rem;
+}
+/* Long values (Services, Outcome) take the full row on phones. */
+.glance-row:has(dd + dd),
+.glance-row:nth-last-child(1):nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.toc {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.toc-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+.toc-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background-position: 0 calc(100% - 0.6rem);
+  color: var(--mute);
+}
+.toc-list a[aria-current] {
+  color: var(--ink);
+  background-size: 100% 1px;
+}
+.case-main {
+  min-width: 0;
+}
+.case-section {
+  scroll-margin-top: calc(var(--header-h) + var(--s5));
+}
+.case-section + .case-section {
+  margin-top: var(--section);
+}
+.case-section-title {
+  margin-bottom: var(--s5);
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.shot {
+  margin-block: var(--s7);
+}
+.shot picture {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.shot img {
+  width: 100%;
+}
+.shot figcaption {
+  max-width: var(--measure);
+  margin-top: var(--s3);
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.solutions {
+  max-width: var(--measure);
+  counter-reset: sol;
+  font-size: var(--fs-prose);
+  line-height: 1.55;
+}
+.solutions li {
+  position: relative;
+  padding: var(--s4) 0 var(--s4) 2.75rem;
+  border-top: 1px solid var(--line);
+  counter-increment: sol;
+}
+.solutions li::before {
+  content: counter(sol, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: calc(var(--s4) + 0.2em);
+  color: var(--mute);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.features {
+  display: grid;
+  gap: var(--s5) var(--gutter);
+  margin-top: var(--s7);
+}
+.feature dt {
+  margin-bottom: var(--s2);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.feature dd {
+  color: var(--mute);
+}
+.feature {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 48rem) {
+  .features {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glance-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .glance-row:nth-last-child(1):nth-child(odd) {
+    grid-column: auto;
+  }
+}
+@media (min-width: 64rem) {
+  /* Cover across the full row, then the sticky side column and the text column. */
+  .case-body {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      'cover cover cover cover cover cover cover cover cover cover cover cover'
+      'side side side main main main main main main main main main';
+    align-items: start;
+  }
+  .case-cover {
+    grid-area: cover;
+  }
+  .case-side {
+    grid-area: side;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s5));
+    max-height: calc(100vh - var(--header-h) - var(--s6));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .case-main {
+    grid-area: main;
+  }
+  .glance-list {
+    grid-template-columns: 1fr;
+  }
+  .glance-row,
+  .glance-row:has(dd + dd) {
+    grid-column: auto;
+  }
+  .toc-list {
+    display: block;
+  }
+  .toc-list a {
+    min-height: 2rem; /* desktop, fine pointer: ≥ 24px target */
+  }
+}
+
+.case-next {
+  display: grid;
+  margin-top: var(--section);
+  border-top: 1px solid var(--line);
+}
+.case-next-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  padding-block: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+.case-next-label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.case-next-title {
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.case-next-link:last-child {
+  text-align: right;
+}
+@media (min-width: 48rem) {
+  .case-next {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-next-title {
+    transition: color 0.2s;
+  }
+  .case-next-link:hover .case-next-title {
+    color: var(--accent);
+  }
+}
+
+/* ----------------------------------------------------------------- resume */
+.resume {
+  max-width: 45rem; /* 720px single column */
+  margin: clamp(1.5rem, 5vw, 4rem) auto 0;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.resume-name {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.resume-role {
+  margin-top: var(--s2);
+  font-size: var(--fs-h3);
+  letter-spacing: -0.02em;
+}
+.resume-contact {
+  margin-top: var(--s3);
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.resume-contact a {
+  color: var(--ink);
+}
+.resume-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+  margin-top: var(--s5);
+}
+.resume-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background-position: 0 calc(100% - 0.6rem);
+}
+.resume-section {
+  margin-top: var(--s7);
+}
+.resume-section > h2 {
+  margin-bottom: var(--s4);
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.resume-section p,
+.resume-section li {
+  line-height: 1.55;
+}
+.job + .job {
+  margin-top: var(--s6);
+}
+.job h3 {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.job-dates {
+  color: var(--mute);
+  font-size: var(--fs-small);
+}
+.job ul,
+.resume-projects {
+  margin-top: var(--s3);
+  padding-left: 1.1em;
+  list-style: disc;
+}
+.job li + li,
+.resume-projects li + li {
+  margin-top: var(--s2);
+}
+.job li::marker,
+.resume-projects li::marker {
+  color: var(--mute);
+}
+.job-case {
+  margin-top: var(--s2);
+  font-size: var(--fs-small);
+}
+.resume-skill + .resume-skill {
+  margin-top: var(--s2);
+}
+.resume-skill strong {
+  font-weight: 500;
+}
+@media (max-width: 30rem) {
+  .resume {
+    border-radius: 0;
+  }
+  .resume-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ----------------------------------------------------------------- motion */
+/* Reveal: below the fold only (markup contract), once, opacity + 12px. Visible without JS. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s var(--ease), transform 0.5s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.js [data-reveal].in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Windows High Contrast / forced colours: keep focus and borders visible. */
+@media (forced-colors: active) {
+  .btn {
+    border: 1px solid ButtonText;
+  }
+  .card:focus-within {
+    outline-color: Highlight;
+  }
+}
+
+/* ------------------------------------------------------------------ print */
+/* Any page prints as a clean document; /resume prints like the PDF (ats.md §2.3). */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  :root,
+  [data-surface='dark'] {
+    --bg: #fff;
+    --surface: #fff;
+    --ink: #000;
+    --mute: #333;
+    --line: #bbb;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  .skip,
+  .top,
+  .contact,
+  .foot,
+  .hero-actions,
+  .resume-actions,
+  .job-case,
+  .toc,
+  .case-next,
+  .status-dot,
+  button,
+  [data-print-hide] {
+    display: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .case-side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  figure,
+  .card,
+  .role,
+  .job,
+  .glance-row,
+  .feature {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  img {
+    max-height: 110mm;
+    width: auto !important;
+  }
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+  .card-link::after {
+    display: none;
+  }
+
+  /* Resume: same layout as the PDF, no card, no images, 10–11pt, headings 12–14pt. */
+  [data-page='resume'] main {
+    padding: 0;
+  }
+  .resume {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  .resume-name {
+    font-size: 20pt;
+    letter-spacing: -0.02em;
+  }
+  .resume-role {
+    font-size: 12.5pt;
+  }
+  .resume-contact,
+  .resume-contact a {
+    color: #000;
+  }
+  .resume-section {
+    margin-top: 14pt;
+  }
+  .resume-section > h2 {
+    margin-bottom: 6pt;
+    padding-bottom: 3pt;
+    font-size: 10pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #000;
+    border-bottom-color: #000;
+  }
+  .job + .job {
+    margin-top: 10pt;
+  }
+  .job h3 {
+    font-size: 11.5pt;
+    font-weight: 600;
+  }
+  .job-dates {
+    font-size: 10pt;
+    color: #333;
+  }
+  .job ul,
+  .resume-projects {
+    margin-top: 4pt;
+  }
+  .job li + li,
+  .resume-projects li + li {
+    margin-top: 2pt;
+  }
+  .resume img,
+  .resume picture {
+    display: none !important;
+  }
+  .prose a,
+  .resume a {
+    text-decoration: none;
+  }
+  /* External link targets as text, on the resume only (contact links already show their URL). */
+  .resume-section a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    color: #333;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+}
