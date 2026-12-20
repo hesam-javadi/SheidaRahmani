@@ -16,6 +16,8 @@ export const site = {
   name: 'Sheida Rahmani',
   role: 'UI/UX Designer',
   year: 2026,
+  // Content date for sitemap <lastmod>. Bump it when the copy changes (keeps builds reproducible).
+  updated: '2026-12-20',
   email: 'sheidarahmani.design@gmail.com',
   linkedin: 'https://www.linkedin.com/in/sheidadesign73/',
   instagram: 'https://www.instagram.com/sheidarahmani.design',
