@@ -734,8 +734,45 @@ time,
   }
 }
 @media (min-width: 64rem) {
+  /* 3 across: six groups make two even rows (auto-fit left Languages alone). */
   .skill-groups {
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------------------- education */
+/* Same rhythm as the experience rows; years in --mute, tabular. */
+.degrees {
+  border-bottom: 1px solid var(--line);
+}
+.degree {
+  display: grid;
+  gap: var(--s1) var(--gutter);
+  padding-block: var(--s5);
+  border-top: 1px solid var(--line);
+}
+.degree-title {
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.degree-dates {
+  color: var(--mute);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 48rem) {
+  .degree {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: baseline;
+  }
+  .degree-dates {
+    grid-column: 1 / span 3;
+    grid-row: 1;
+  }
+  .degree > :not(.degree-dates) {
+    grid-column: 4 / -1;
   }
 }
 
@@ -1147,16 +1184,19 @@ time,
 .resume-section li {
   line-height: 1.55;
 }
-.job + .job {
+.job + .job,
+.resume-degree + .resume-degree {
   margin-top: var(--s6);
 }
-.job h3 {
+.job h3,
+.resume-degree h3 {
   font-size: var(--fs-h3);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.02em;
 }
-.job-dates {
+.job-dates,
+.resume-degree time {
   color: var(--mute);
   font-size: var(--fs-small);
 }
@@ -1296,7 +1336,9 @@ time,
   figure,
   .card,
   .role,
+  .degree,
   .job,
+  .resume-degree,
   .glance-row,
   .feature {
     break-inside: avoid;
@@ -1348,10 +1390,12 @@ time,
     color: #000;
     border-bottom-color: #000;
   }
-  .job + .job {
+  .job + .job,
+  .resume-degree + .resume-degree {
     margin-top: 10pt;
   }
-  .job h3 {
+  .job h3,
+  .resume-degree h3 {
     font-size: 11.5pt;
     font-weight: 600;
   }
