@@ -5,6 +5,7 @@ const dims = JSON.parse(readFileSync(new URL('./images.json', import.meta.url)))
 
 /** Image helper: returns src (relative to a demo folder) plus intrinsic size. */
 export const img = (name, alt = '') => ({
+  name,
   src: `../assets/img/${name}.webp`,
   w: dims[name][0],
   h: dims[name][1],
@@ -42,6 +43,49 @@ export const site = {
     { when: 'Jun 2020 – Oct 2021', role: 'Multimedia Content Creator', company: 'Novin Holding' },
   ],
   portrait: img('portrait', 'Portrait of Sheida Rahmani'),
+
+  // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1) that need no
+  // new facts. Location, languages, education, tools and certifications wait for Mohsen: they are left
+  // out, never guessed. The demos above keep using tagline/services/experience[].when.
+  headline: 'UI/UX & Product Designer',
+  altTitles: ['Product Designer', 'UX Designer', 'UI Designer'],
+  valueLine: 'I turn fragmented products into one clear, consistent experience.',
+  summary: 'UI/UX designer with 4+ years of design experience, including 4 years designing web and mobile products for aviation, legal-tech and e-commerce. I specialise in complex, multi-role products: mapping information architecture, simplifying workflows and building reusable design systems that engineering teams can scale. Comfortable working end to end, from user research and wireframes to high-fidelity prototypes and developer handoff.',
+  contactLede: 'Have a project in mind, or just want to say hello? I’d love to hear from you.',
+  skills: [
+    { group: 'UX', items: ['User Research', 'Information Architecture', 'User Flows', 'Wireframing', 'Usability Testing', 'A/B Testing'] },
+    { group: 'UI', items: ['UI Design', 'Mobile App Design', 'Responsive Design', 'Design Systems', 'Prototyping', 'Accessibility (WCAG)'] },
+    { group: 'Domains', items: ['SaaS', 'Aviation', 'Legal-tech', 'E-commerce'] },
+  ],
+  tools: ['Figma'],
+  languages: [],
+  education: [],
+  certifications: [],
+  // Order of the case studies on the production site (strongest and most recent first).
+  workOrder: ['digilogbook', 'loi-hub', 'salon'],
+  // Resume entries, most recent first. start/end are ISO months for <time datetime>.
+  roles: [
+    {
+      role: 'UI/UX Designer', company: 'Pishtazane Parbaz', start: '2023-12', end: '2026-04', cases: ['digilogbook'],
+      bullets: [
+        'Led UX and UI for Digilogbook, expanding a digital logbook into an operational platform for students, instructors, clubs and governing bodies in aviation sports.',
+        'Redesigned the information architecture around role-based experiences, splitting complex record-keeping into step-by-step flows.',
+        'Improved data-entry flows to encourage accurate, traceable records within regulatory constraints.',
+        'Built and maintained a reusable design system (colour, type scale, components) and a scalable navigation model shared across web and mobile.',
+      ],
+    },
+    {
+      role: 'UI/UX Designer', company: 'Loi Hub', start: '2022-07', end: '2023-02', cases: ['loi-hub', 'salon'],
+      bullets: [
+        'Unified separate legal-tech products (learning, podcasts, jobs, workspace booking, networking) into one ecosystem with a single sign-on and one dashboard.',
+        'Defined a shared information architecture and cross-service navigation designed to absorb new services without a redesign.',
+        'Created reusable UI components and responsive layouts for desktop and mobile, aligned with the engineering team’s microservices architecture.',
+        'Designed salón, a professional social network for lawyers, from the ground up: product architecture, feeds, topic communities, search and profiles.',
+      ],
+    },
+    { role: 'Graphic and UI Designer', company: 'Laris Phone', start: '2021-10', end: '2022-07', bullets: [] },
+    { role: 'Multimedia Content Creator', company: 'Novin Holding', start: '2020-06', end: '2021-10', bullets: [] },
+  ],
 };
 
 export const projects = [
@@ -111,7 +155,7 @@ export const projects = [
     summary: 'A connected aviation management platform.',
     headline: 'Designing a Connected Aviation Management Platform',
     intro: [
-      'Digi Logbook is a digital platform designed to support operational record-keeping, training management, and activity tracking within the aviation sports industry. The platform brings together students, instructors, clubs, and governing organizations into a structured digital workflow, replacing fragmented and paper-based processes.',
+      'Digilogbook is a digital platform designed to support operational record-keeping, training management, and activity tracking within the aviation sports industry. The platform brings together students, instructors, clubs, and governing organizations into a structured digital workflow, replacing fragmented and paper-based processes.',
       'As the product evolved beyond a simple digital logbook, new capabilities were introduced to improve visibility, simplify operational workflows, and support more reliable record management across different user roles.',
     ],
     challenge: [
@@ -149,7 +193,7 @@ export const projects = [
     cover: img('digilogbook-cover', 'Digilogbook start screen on a phone floating in a dark studio'),
     coverSm: img('digilogbook-cover-sm'),
     images: [
-      img('digilogbook-1', 'Conceptual map of Digi Logbook: pilots, analytics, clubs, safety, organizations and competitions around one ecosystem'),
+      img('digilogbook-1', 'Conceptual map of Digilogbook: pilots, analytics, clubs, safety, organizations and competitions around one ecosystem'),
       img('digilogbook-2', 'Digilogbook on laptop, tablet and phone'),
       img('digilogbook-3', 'The Digilogbook design system: colours, type scale and components'),
       img('digilogbook-4', 'Wireframes of the Digilogbook data-entry flows'),
@@ -159,6 +203,7 @@ export const projects = [
   {
     slug: 'salon',
     title: 'salón',
+    aka: 'Salon',
     client: 'salón',
     year: '2022',
     field: 'Social · Legal-tech',
@@ -166,17 +211,17 @@ export const projects = [
     summary: 'A professional social network for legal conversations.',
     headline: 'Designing a Professional Social Network for Legal Conversations',
     intro: [
-      'Salon was a social platform within the Loi Hub ecosystem, created exclusively for legal professionals. Inspired by the historical French salons — where intellectuals gathered to exchange ideas — the platform aimed to provide an open space for lawyers and legal experts to discuss legal topics, share opinions, and build meaningful professional connections.',
-      'Unlike traditional social networks, Salon balanced informal conversations with professional discourse, creating an environment where legal professionals could openly exchange knowledge while remaining within a trusted, industry-specific community.',
+      'salón was a social platform within the Loi Hub ecosystem, created exclusively for legal professionals. Inspired by the historical French salons — where intellectuals gathered to exchange ideas — the platform aimed to provide an open space for lawyers and legal experts to discuss legal topics, share opinions, and build meaningful professional connections.',
+      'Unlike traditional social networks, salón balanced informal conversations with professional discourse, creating an environment where legal professionals could openly exchange knowledge while remaining within a trusted, industry-specific community.',
     ],
     challenge: [
-      'Designing Salon required balancing two fundamentally different user behaviors.',
+      'Designing salón required balancing two fundamentally different user behaviors.',
       'On one hand, users expected the simplicity and familiarity of modern social platforms. On the other, legal discussions demanded structure, credibility, and topic-focused conversations rather than casual social interactions.',
       'Another challenge was organizing a feature-rich product — including personalized feeds, communities, advanced search, notifications, trending topics, and user relationships — without overwhelming users. The platform also needed to fit seamlessly within the broader Loi Hub ecosystem while maintaining its own unique identity.',
       'Working within a small product team meant every design decision needed to maximize usability while remaining practical to implement.',
     ],
     approach: [
-      'Rather than treating Salon as another social feed, I approached it as a professional knowledge-sharing platform.',
+      'Rather than treating salón as another social feed, I approached it as a professional knowledge-sharing platform.',
       'I started by defining the overall product structure, mapping user journeys, and organizing content into intuitive navigation patterns. Inspired by the collaborative nature of traditional salons, the experience was designed to encourage thoughtful discussions while making it easy for users to discover conversations relevant to their interests.',
       'Special attention was given to reducing complexity through clear information hierarchy, familiar interaction patterns, and scalable navigation. The design also aligned visually and functionally with the broader Loi Hub ecosystem, creating a consistent experience across products.',
     ],
@@ -195,10 +240,10 @@ export const projects = [
       { t: 'Advanced Discovery', d: 'Powerful search, hashtags, trending topics, and recommendation mechanisms helped users quickly find relevant conversations and communities.' },
       { t: 'Professional Profiles', d: 'Profiles emphasized expertise and professional identity, encouraging meaningful networking rather than purely social engagement.' },
       { t: 'Community Engagement', d: 'Users could follow professionals, participate in discussions, receive notifications, and stay connected with evolving legal conversations.' },
-      { t: 'Integrated Experience', d: 'Salon was designed as a natural extension of the Loi Hub ecosystem, allowing users to move seamlessly between community discussions and other professional services.' },
+      { t: 'Integrated Experience', d: 'salón was designed as a natural extension of the Loi Hub ecosystem, allowing users to move seamlessly between community discussions and other professional services.' },
     ],
     reflection: [
-      'Salon was one of my first opportunities to design a social product from the ground up.',
+      'salón was one of my first opportunities to design a social product from the ground up.',
       'The project taught me how to simplify complex products by focusing on information architecture, navigation, and user flows before visual design. It also reinforced the importance of designing around user behavior rather than simply replicating familiar social media patterns.',
       'Looking back, the most valuable lesson was learning how to create an experience that encouraged meaningful professional conversations while keeping the interface approachable, scalable, and aligned with a larger product ecosystem.',
     ],
