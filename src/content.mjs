@@ -44,24 +44,29 @@ export const site = {
   ],
   portrait: img('portrait', 'Portrait of Sheida Rahmani'),
 
-  // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1) that need no
-  // new facts. Location, languages, education, tools and certifications wait for Mohsen: they are left
-  // out, never guessed. The demos above keep using tagline/services/experience[].when.
+  // Production site (src/site.mjs). Fields from the ATS spec (team/proposals/ats.md §1); facts from
+  // Mohsen's answers and Sheida's own resume (team/inputs/). Never publish phone, date of birth,
+  // country or city. The demos above keep using tagline/services/experience[].when.
   headline: 'UI/UX & Product Designer',
   altTitles: ['Product Designer', 'UX Designer', 'UI Designer'],
   valueLine: 'I turn fragmented products into one clear, consistent experience.',
   summary: 'UI/UX and Product Designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce. Specialised in complex, multi-role products: mapping information architecture, simplifying workflows and building reusable design systems that engineering teams can scale. Works end to end, from user research and wireframes to high-fidelity prototypes and developer handoff.',
   // Third-person description for structured data (JSON-LD Person).
   bio: 'Sheida Rahmani is a UI/UX designer with 4+ years designing web and mobile products for aviation, legal-tech and e-commerce, specialising in complex, multi-role products, information architecture and design systems.',
+  contactTitle: 'Let’s talk',
   contactLede: 'Have a project in mind, or just want to say hello? I’d love to hear from you.',
   skills: [
     { group: 'UX', items: ['User Research', 'Information Architecture', 'User Flows', 'Wireframing', 'Usability Testing', 'A/B Testing'] },
     { group: 'UI', items: ['UI Design', 'Mobile App Design', 'Responsive Design', 'Design Systems', 'Prototyping', 'Accessibility (WCAG)'] },
     { group: 'Domains', items: ['SaaS', 'Aviation', 'Legal-tech', 'E-commerce'] },
   ],
-  tools: ['Figma'],
-  languages: [],
-  education: [],
+  workPrefs: 'Open to relocation and remote work',
+  tools: ['Figma', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe After Effects', 'Hotjar', 'Jira', 'Notion', 'Trello'],
+  languages: ['English', 'Persian'],
+  education: [
+    { degree: 'M.A. Industrial Design', school: 'Iran University of Art', start: '2018', end: '2022' },
+    { degree: 'B.A. Industrial Design', school: 'Art University of Isfahan', start: '2013', end: '2018' },
+  ],
   certifications: [],
   // Order of the case studies on the production site (strongest and most recent first).
   workOrder: ['digilogbook', 'loi-hub', 'salon'],
