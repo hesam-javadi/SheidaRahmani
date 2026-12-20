@@ -1,5 +1,7 @@
 # Resume site redesign: team brief (from the CTO)
 
+> **Historical record (release, 2026-12-20).** The review demos, chooser and `site/` folder described below were removed at release. The production site now builds to the repo root (`node build.mjs`); see `README.md` for the current layout.
+
 Repo: hesam-javadi/SheidaRahmani. Static site, no dependencies. Copy lives in `src/content.mjs`,
 one template + stylesheet per demo in `src/`, `node build.mjs` regenerates `index.html` and `demo-*/`.
 Generated files are committed (GitHub Pages serves the branch root).

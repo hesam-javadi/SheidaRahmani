@@ -98,7 +98,7 @@ const page = ({ root, kind, title, description, path, ogType, image, jsonLd, ext
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${esc(site.name)}">
 <meta name="theme-color" content="#f4f2ee">
-${metaTags({ title, description, path, ogType, image, jsonLd, extra, indexable: true })}
+${metaTags({ title, description, path, ogType, image, jsonLd, extra })}
 ${icons(root)}
 <link rel="preload" href="${root}assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}assets/site.css">

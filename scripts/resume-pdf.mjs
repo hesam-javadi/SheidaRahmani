@@ -1,4 +1,4 @@
-// Dev-only: render site/resume/ to assets/Sheida-Rahmani-Resume.pdf with the pre-installed
+// Dev-only: render resume/ (the built site at the repo root) to assets/Sheida-Rahmani-Resume.pdf with the pre-installed
 // Playwright + Chromium (not a site dependency). Run `node build.mjs` first, then:
 //   node scripts/resume-pdf.mjs            (then `node build.mjs` again to pick up the PDF)
 // Uses the print stylesheet in site.css. Fails if the PDF is longer than 2 pages (ats.md §2.3).
@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
 const { absUrl, siteUrl } = await import('../src/config.mjs');
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
-const siteDir = join(repo, 'site');
+const siteDir = repo;
 const out = join(repo, 'assets', 'Sheida-Rahmani-Resume.pdf');
 const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp', '.avif': 'image/avif', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
