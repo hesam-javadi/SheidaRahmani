@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
+const { absUrl, siteUrl } = await import('../src/config.mjs');
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const siteDir = join(repo, 'site');
@@ -39,6 +40,16 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/resume/`, { waitUntil: 'networkidle' });
   await page.emulateMedia({ media: 'print' });
+  // Links in the PDF must point at the public site, not this local server.
+  if (!siteUrl) throw new Error('SITE_URL is empty: the PDF needs absolute links.');
+  const local = `http://127.0.0.1:${port}`;
+  for (const a of await page.locator('a[href]').all()) {
+    const href = await a.evaluate((el) => el.href);
+    if (href.startsWith(local)) {
+      const url = absUrl(href.slice(local.length));
+      await a.evaluate((el, u) => el.setAttribute('href', u), url);
+    }
+  }
   // Static Inter for the PDF only: 400 / 500 / 600, matched by weight range.
   const face = async (file, range) =>
     `@font-face{font-family:'Inter Static';font-style:normal;font-weight:${range};src:url(data:font/woff2;base64,${(
