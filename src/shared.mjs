@@ -23,19 +23,19 @@ export const picture = (im, { eager = false, cls = '', sizes = '100vw', small } 
 const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /**
- * Document head. Optional hooks:
- *  - path: site path of the page (e.g. '/', '/loi-hub.html'); with SITE_URL set it adds
+ * SEO and social tags for a page. Options:
+ *  - path: site path of the page (e.g. '/', '/work/loi-hub/'); with SITE_URL set it adds
  *    canonical and og:url.
  *  - image: { src, w, h, alt } for og:image (needs SITE_URL for an absolute URL).
  *  - jsonLd: object or array of objects, each written as its own JSON-LD script.
- *  - extra: raw HTML appended to the head.
- * Review builds stay noindex; production builds are indexable.
+ *  - extra: raw HTML appended.
+ *  - indexable: overrides the build mode (review builds are noindex, production is not).
  */
-export const head = ({ title, description, demo, themeColor = '#ffffff', path, image, ogType = 'website', jsonLd, extra = '' }) => {
+export const metaTags = ({ title, description, path, image, ogType = 'website', jsonLd, extra = '', indexable = prod }) => {
   const url = path ? absUrl(path) : '';
   const imgUrl = image && absUrl(image.src.replace(/^(\.\.\/)+/, '/'));
-  const meta = [
-    prod ? '' : '<meta name="robots" content="noindex">',
+  return [
+    indexable ? '' : '<meta name="robots" content="noindex">',
     url ? `<link rel="canonical" href="${esc(url)}">` : '',
     `<meta property="og:type" content="${esc(ogType)}">`,
     `<meta property="og:site_name" content="${esc(site.name)}">`,
@@ -47,6 +47,12 @@ export const head = ({ title, description, demo, themeColor = '#ffffff', path, i
     ...[].concat(jsonLd || []).map((d) => `<script type="application/ld+json">${ldJson(d)}</script>`),
     extra,
   ].filter(Boolean).join('\n');
+};
+
+/** Document head for the demo pages (always noindex). Takes the metaTags() options too. */
+export const head = ({ title, description, demo, themeColor = '#ffffff', ...opts }) => {
+  // Demos duplicate the production content, so they stay noindex in every build mode.
+  const meta = metaTags({ title, description, ...opts, indexable: false });
   return `<!doctype html>
 <html lang="en">
 <head>

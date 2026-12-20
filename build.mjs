@@ -1,23 +1,52 @@
-// Static site generator: `node build.mjs` writes the demos next to this file.
-// No dependencies. Copy lives in src/content.mjs, one template + stylesheet per demo.
-import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
-import { projects } from './src/content.mjs';
+// Static site generator: `node build.mjs` writes the review demos and the production site.
+// No dependencies. Copy lives in src/content.mjs.
+//   demo-1/ demo-2/ demo-3/ + index.html  review scaffolding (noindex), one template + stylesheet per demo
+//   site/                                  production site (src/site.mjs + src/site.css), clean URLs
+import { mkdirSync, writeFileSync, copyFileSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { projects, site } from './src/content.mjs';
 import * as demo1 from './src/demo1.mjs';
 import * as demo2 from './src/demo2.mjs';
 import * as demo3 from './src/demo3.mjs';
 import { chooser } from './src/chooser.mjs';
+import * as prod from './src/site.mjs';
+import { imageFiles } from './src/picture.mjs';
 
 const root = new URL('./', import.meta.url);
-const out = (path, text) => writeFileSync(new URL(path, root), text);
+const out = (path, text) => {
+  const url = new URL(path, root);
+  mkdirSync(new URL('./', url), { recursive: true });
+  writeFileSync(url, text);
+};
+const copy = (from, to) => {
+  mkdirSync(new URL('./', new URL(to, root)), { recursive: true });
+  copyFileSync(new URL(from, root), new URL(to, root));
+};
 
+// Review demos.
 [demo1, demo2, demo3].forEach((demo, i) => {
   const dir = `demo-${i + 1}/`;
-  mkdirSync(new URL(dir, root), { recursive: true });
   out(`${dir}index.html`, demo.home());
   for (const p of projects) out(`${dir}${p.slug}.html`, demo.work(p));
-  copyFileSync(new URL(`src/demo${i + 1}.css`, root), new URL(`${dir}style.css`, root));
+  copy(`src/demo${i + 1}.css`, `${dir}style.css`);
 });
-
 out('index.html', chooser());
 out('.nojekyll', '');
-console.log('Built 3 demos ×', projects.length + 1, 'pages + index.');
+
+// Production site. Rebuilt from scratch so removed pages and images do not linger.
+rmSync(new URL('site/', root), { recursive: true, force: true });
+out('site/index.html', prod.home());
+for (const p of prod.projects) out(`site/work/${p.slug}/index.html`, prod.work(p));
+out('site/resume/index.html', prod.resume());
+out('site/robots.txt', prod.robots());
+const sitemap = prod.sitemap();
+if (sitemap) out('site/sitemap.xml', sitemap);
+
+// Assets: only what the site can request.
+for (const f of ['site.css', 'site.js']) if (existsSync(new URL(`src/${f}`, root))) copy(`src/${f}`, `site/assets/${f}`);
+for (const f of readdirSync(new URL('assets/fonts/', root))) copy(`assets/fonts/${f}`, `site/assets/fonts/${f}`);
+const images = [site.portrait, ...projects.flatMap((p) => [p.cover, ...p.images])].map((im) => im.name);
+for (const name of images) for (const f of imageFiles(name)) copy(`assets/img/${f}`, `site/assets/img/${f}`);
+if (existsSync(prod.OG_JPG)) copy('assets/img/og.jpg', 'site/assets/img/og.jpg');
+if (existsSync(prod.PDF_SOURCE)) copy(`assets/${prod.PDF_NAME}`, `site/${prod.PDF_NAME}`);
+
+console.log(`Built 3 demos × ${projects.length + 1} pages + index, and site/ (${prod.paths().length} pages${sitemap ? ' + sitemap' : ', no sitemap: SITE_URL unset'}).`);
